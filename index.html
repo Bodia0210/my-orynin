@@ -15,7 +15,41 @@ html[lang="uk"] [data-en-only]{display:none!important}
 @media(max-width:1050px){.nav{gap:10px}.navlinks a{padding-left:6px;padding-right:6px}}
 @media(max-width:760px){.nav .brand{order:0}.nav .lang-switch{order:1;margin-left:auto}.nav .navbutton{order:2}.nav .navlinks{order:3}.navlinks.open{width:100%}}
 @media(max-width:380px){.brand{gap:6px}.brandmark{width:33px;height:33px}.brand b{font-size:19px}.lang-switch button{padding:4px 6px}.nav{column-gap:7px}}
-</style></head>
+
+/* Local weather panel */
+.weather-panel{margin:0 0 10px;padding:22px 24px;background:linear-gradient(115deg,#e6ede3 0%,#fffdf7 47%);border:1px solid #d6e1d3;border-radius:13px;box-shadow:var(--shadow)}
+.weather-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.weather-head h2{font-size:clamp(23px,3vw,31px);color:var(--green)}
+.weather-head .weather-link{font-size:13px}
+.weather-grid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,3.1fr);gap:20px;align-items:center}
+.weather-current{min-width:0;padding-right:16px;border-right:1px solid #d1dccf}
+.weather-temperature{display:flex;align-items:center;gap:12px;line-height:1.15;margin:5px 0}
+.weather-temperature strong{font-weight:740;letter-spacing:-.055em;font-size:clamp(36px,4.5vw,49px)}
+.weather-symbol{font-size:35px;line-height:1.2}
+.weather-label{font-size:14px;font-weight:650;color:var(--green)}
+.weather-meta{font-size:12px;color:#52665a;margin-top:4px;line-height:1.5}
+.weather-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weather-day{text-align:center;min-width:0;background:#ffffffa8;border:1px solid #e1e6db;border-radius:8px;padding:8px 3px;display:grid;gap:4px;align-content:start}
+.weather-day:first-child{border-color:#8fa999;background:#e9f0e6}
+.weather-day-name{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.weather-day .weather-symbol{font-size:26px;min-height:34px}
+.weather-range{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weather-range strong{color:var(--ink)}
+.weather-range span{color:#617468}
+.weather-rain{font-size:11px;color:#3b6578;white-space:nowrap}
+.weather-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px 15px;margin-top:13px;padding-top:11px;border-top:1px solid #dce3d8;font-size:11px;color:var(--muted)}
+.weather-footer a{text-decoration:underline;text-underline-offset:3px}
+.weather-status{font-size:13px;color:var(--muted)}
+.weather-status .btn{margin-left:8px}
+.weather-grid[hidden],.weather-status[hidden]{display:none}
+@media(max-width:900px){.weather-grid{grid-template-columns:1fr;gap:14px}.weather-current{border-right:0;padding:0 0 10px;border-bottom:1px solid #d1dccf}.weather-days{gap:5px}}
+@media(max-width:600px){.weather-panel{padding:15px}.weather-days{grid-template-columns:repeat(4,minmax(0,1fr))}.weather-day{padding:9px 3px}}
+@media(max-width:370px){.weather-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style><link rel="stylesheet" href="analytics.css?v=1">
+<script defer src="chat-config.js?v=1"></script>
+<script defer src="analytics.js?v=1"></script>
+</head>
 <body>
 <header class="topbar"><div class="wrap nav"><a href="#home" class="brand"><span class="brandmark" aria-hidden="true">❧</span><span><b>Мій Оринін</b><small>ПОДІЛЛЯ · УКРАЇНА</small></span></a><button class="navbutton" id="menuBtn" aria-label="Відкрити меню" aria-expanded="false">☰</button><nav class="navlinks" id="nav" aria-label="Навігація"><a href="#home">Головна</a><a href="#history">Історія</a><a href="#community">Спільнота</a><a href="#market">Ринок</a><a href="#education">Освіта</a><a href="#projects">Ініціативи</a><a href="#events">Події</a></nav><div class="lang-switch" role="group" aria-label="Мова сайту"><button type="button" data-language="uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></div></header>
 <div class="demo">Тестова версія · спільний чат на сервері · інші інтерактивні розділи — локальне демо</div>
@@ -41,7 +75,79 @@ function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,
 let timer;function notify(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,3500)}
 function heading(t,desc,action=''){return '<div class="page-head"><div><h1>'+t+'</h1><p>'+desc+'</p></div>'+action+'</div>'}
 function button(text,event,extra=''){return '<button class="btn '+extra+'" data-action="'+event+'">'+text+'</button>'}
-function home(){let tiles=[['history','⌖','Історія та архів','Відкрийте історичну мапу, дослідіть старовинні місця і спогади.'],['community','☏','Спільнота','Загальний чат, тематичні обговорення й взаємодопомога.'],['market','▤','Місцевий ринок','Місцеві продукти, майстри, послуги та робота.'],['education','✎','Освіта','Безкоштовні навчальні ресурси, наставництво та розвиток.'],['projects','♧','Ініціативи','Пропонуйте ідеї та підтримуйте спільні проєкти.'],['events','◫','Події','Зустрічі, толоки, культурні та освітні заходи.']];return '<div class="wrap"><section class="hero"><div class="hero-grid"><div><div class="eyebrow">Село з історією</div><h1>Дім, до якого<br><em>повертаються.</em></h1><p>Оринін — місце, де історія, люди та нові можливості зустрічаються. Разом зберігаймо спадщину й розвиваймо наше село.</p><div class="actions"><a class="btn" href="#history">Дослідити історію →</a><a class="btn secondary" href="#community">До спільноти</a></div></div><a href="#history" class="hero-image" aria-label="Відкрити історичну мапу Ориніна"><img src="map.webp" alt="Художня реконструкція історичного Ориніна"><div class="image-caption"><strong>Оринін, 1900–1925</strong><span>35 історичних місць →</span></div></a></div></section><section class="section"><div class="section-heading"><div><h2>Усе село в одному місці</h2><p>Спілкування, можливості та спільні справи.</p></div></div><div class="grid">'+tiles.map(([link,ico,title,desc])=>'<a class="card tile" href="#'+link+'"><span class="icon" aria-hidden="true">'+ico+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="foot">Відкрити →</div></a>').join('')+'</div></section><section class="section"><div class="home-bottom"><div><div class="eyebrow">Спільна справа</div><h2>Що можемо змінити разом?</h2><p>Громада зростає тоді, коли кожен може запропонувати ідею, знайти однодумців і долучитися до роботи.</p></div><div><a class="btn" href="#projects">Переглянути ініціативи →</a></div></div></section></div>'}
+
+/* Weather uses fixed village coordinates, never the visitor's location. */
+const weatherCache={data:null,at:0,promise:null};
+const weatherWords=()=>window.OryninI18n?.lang==='en'?{
+  title:'Weather in Orynin',detail:'The Weather Network ↗',loading:'Loading local forecast…',error:'The forecast is temporarily unavailable.',retry:'Try again',today:'Today',feels:'Feels like',wind:'Wind',windUnit:'km/h',rain:'Precipitation probability',time:'Forecast model time',local:'Orynin local time',source:'Weather data by Open-Meteo',license:'CC BY 4.0',forecast:'7-day forecast',current:'Current conditions',unknown:'Unknown',codes:['Clear','Mostly clear','Partly cloudy','Overcast','Fog','Drizzle','Freezing drizzle','Rain','Freezing rain','Snow','Rain showers','Snow showers','Thunderstorms']
+}:{
+  title:'Погода в Ориніні',detail:'The Weather Network ↗',loading:'Завантажуємо прогноз погоди…',error:'Прогноз тимчасово недоступний.',retry:'Спробувати ще раз',today:'Сьогодні',feels:'Відчувається як',wind:'Вітер',windUnit:'км/год',rain:'Імовірність опадів',time:'Час моделі прогнозу',local:'за часом Ориніна',source:'Дані погоди від Open-Meteo',license:'CC BY 4.0',forecast:'Прогноз на 7 днів',current:'Погода зараз',unknown:'Невідомо',codes:['Ясно','Переважно ясно','Мінлива хмарність','Хмарно','Туман','Мряка','Крижана мряка','Дощ','Крижаний дощ','Сніг','Зливи','Снігові зливи','Грози']
+};
+function weatherMark(){
+  const w=weatherWords();
+  return '<section id="local-weather" class="weather-panel" data-no-translate aria-labelledby="weather-title"><div class="weather-head"><h2 id="weather-title">'+w.title+'</h2><a class="btn secondary small weather-link" href="https://www.theweathernetwork.com/en/city/ua/khmelnytska/orynyn/current" target="_blank" rel="noopener noreferrer">'+w.detail+'</a></div><div id="weather-status" class="weather-status" role="status">'+w.loading+'</div><div id="weather-grid" class="weather-grid" hidden><div class="weather-current" aria-label="'+w.current+'"><div class="weather-label" id="weather-current-label"></div><div class="weather-temperature"><span class="weather-symbol" id="weather-icon" aria-hidden="true"></span><strong id="weather-temp"></strong></div><div class="weather-meta" id="weather-current-meta"></div></div><div class="weather-days" id="weather-days" aria-label="'+w.forecast+'"></div></div><div class="weather-footer"><span id="weather-time"></span><span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">'+w.source+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">'+w.license+'</a></span></div></section>';
+}
+const weatherGroups=[[0],[1],[2],[3],[45,48],[51,53,55],[56,57],[61,63,65],[66,67],[71,73,75,77],[80,81,82],[85,86],[95,96,99]];
+const weatherSymbols=['☀️','🌤️','⛅','☁️','🌫️','🌦️','🌧️','🌧️','🌧️','❄️','🌦️','🌨️','⛈️'];
+function weatherCondition(code,w,isDay=true){
+  const idx=weatherGroups.findIndex(group=>group.includes(code));
+  if(idx<0)return {label:w.unknown,symbol:'—'};
+  return {label:w.codes[idx],symbol:idx===0&&!isDay?'🌙':weatherSymbols[idx]};
+}
+function weatherNumber(n){return typeof n==='number'&&Number.isFinite(n)}
+function weatherTemp(n){if(!weatherNumber(n))return '—';const x=Math.round(n);return (x>0?'+':'')+String(x)+'°'}
+function weatherFetch(){
+  if(weatherCache.data&&Date.now()-weatherCache.at<15*60*1000)return Promise.resolve(weatherCache.data);
+  if(weatherCache.promise)return weatherCache.promise;
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
+  const params=new URLSearchParams({latitude:'48.759',longitude:'26.403',current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'Europe/Kyiv',forecast_days:'7',temperature_unit:'celsius',wind_speed_unit:'kmh'});
+  weatherCache.promise=fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+    .then(r=>{if(!r.ok)throw Error('Weather HTTP '+r.status);return r.json()})
+    .then(d=>{
+      if(!d.current||!weatherNumber(d.current.temperature_2m)||!Array.isArray(d.daily?.time)||d.daily.time.length!==7||!['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max'].every(k=>Array.isArray(d.daily[k])&&d.daily[k].length===7))throw Error('Invalid forecast data');
+      weatherCache.data=d;weatherCache.at=Date.now();return d;
+    }).finally(()=>{clearTimeout(timeout);weatherCache.promise=null});
+  return weatherCache.promise;
+}
+function weatherDisplay(root,d){
+  const w=weatherWords(), cur=d.current, day=d.daily;
+  const el=id=>root.querySelector('#'+id);
+  const condition=weatherCondition(cur.weather_code,w,cur.is_day!==0);
+  el('weather-current-label').textContent=condition.label;
+  el('weather-icon').textContent=condition.symbol;
+  el('weather-temp').textContent=weatherTemp(cur.temperature_2m)+'C';
+  el('weather-current-meta').textContent=w.feels+' '+weatherTemp(cur.apparent_temperature)+' · '+w.wind+' '+(weatherNumber(cur.wind_speed_10m)?Math.round(cur.wind_speed_10m)+' '+w.windUnit:'—');
+  const fragment=document.createDocumentFragment();
+  const locale=window.OryninI18n?.lang==='en'?'en-GB':'uk-UA';
+  const weekday=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'});
+  day.time.forEach((date,i)=>{
+    const condition=weatherCondition(day.weather_code[i],w), cell=document.createElement('div');
+    cell.className='weather-day';
+    const title=document.createElement('span');title.className='weather-day-name';
+    const parsed=new Date(date+'T12:00:00Z');title.textContent=i===0?w.today:Number.isFinite(parsed.getTime())?weekday.format(parsed):'—';
+    const icon=document.createElement('span');icon.className='weather-symbol';icon.textContent=condition.symbol;icon.title=condition.label;icon.setAttribute('role','img');icon.setAttribute('aria-label',condition.label);
+    const range=document.createElement('div');range.className='weather-range';const max=document.createElement('strong');max.textContent=weatherTemp(day.temperature_2m_max[i]);const min=document.createElement('span');min.textContent=' / '+weatherTemp(day.temperature_2m_min[i]);range.append(max,min);
+    const rain=document.createElement('span');rain.className='weather-rain';rain.textContent='💧 '+(weatherNumber(day.precipitation_probability_max[i])?Math.round(day.precipitation_probability_max[i])+'%':'—');rain.title=w.rain;
+    cell.append(title,icon,range,rain);fragment.append(cell);
+  });
+  el('weather-days').replaceChildren(fragment);
+  const t=String(cur.time||'').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  el('weather-time').textContent=t?w.time+': '+t[2]+' · '+w.local:'';
+  el('weather-grid').hidden=false;el('weather-status').hidden=true;
+}
+function mountWeather(){
+  const root=document.getElementById('local-weather');if(!root)return;
+  const w=weatherWords(), status=root.querySelector('#weather-status');
+  if(!root.querySelector('#weather-grid').hidden) return;
+  status.hidden=false;status.textContent=w.loading;
+  weatherFetch().then(d=>{if(root.isConnected)weatherDisplay(root,d)}).catch(()=>{
+    if(!root.isConnected)return;
+    status.textContent=w.error;
+    const retry=document.createElement('button');retry.type='button';retry.className='btn secondary small';retry.textContent=w.retry;retry.addEventListener('click',mountWeather,{once:true});status.append(retry);
+  });
+}
+
+function home(){let tiles=[['history','⌖','Історія та архів','Відкрийте історичну мапу, дослідіть старовинні місця і спогади.'],['community','☏','Спільнота','Загальний чат, тематичні обговорення й взаємодопомога.'],['market','▤','Місцевий ринок','Місцеві продукти, майстри, послуги та робота.'],['education','✎','Освіта','Безкоштовні навчальні ресурси, наставництво та розвиток.'],['projects','♧','Ініціативи','Пропонуйте ідеї та підтримуйте спільні проєкти.'],['events','◫','Події','Зустрічі, толоки, культурні та освітні заходи.']];return '<div class="wrap"><section class="hero"><div class="hero-grid"><div><div class="eyebrow">Село з історією</div><h1>Дім, до якого<br><em>повертаються.</em></h1><p>Оринін — місце, де історія, люди та нові можливості зустрічаються. Разом зберігаймо спадщину й розвиваймо наше село.</p><div class="actions"><a class="btn" href="#history">Дослідити історію →</a><a class="btn secondary" href="#community">До спільноти</a></div></div><a href="#history" class="hero-image" aria-label="Відкрити історичну мапу Ориніна"><img src="map.webp" alt="Художня реконструкція історичного Ориніна"><div class="image-caption"><strong>Оринін, 1900–1925</strong><span>35 історичних місць →</span></div></a></div></section>'+weatherMark()+'<section class="section"><div class="section-heading"><div><h2>Усе село в одному місці</h2><p>Спілкування, можливості та спільні справи.</p></div></div><div class="grid">'+tiles.map(([link,ico,title,desc])=>'<a class="card tile" href="#'+link+'"><span class="icon" aria-hidden="true">'+ico+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="foot">Відкрити →</div></a>').join('')+'</div></section><section class="section"><div class="home-bottom"><div><div class="eyebrow">Спільна справа</div><h2>Що можемо змінити разом?</h2><p>Громада зростає тоді, коли кожен може запропонувати ідею, знайти однодумців і долучитися до роботи.</p></div><div><a class="btn" href="#projects">Переглянути ініціативи →</a></div></div></section></div>'}
 function historyPage(){return '<div class="wrap page">'+heading('Оринін крізь час','Історична реконструкція містечка на початку XX століття. Дослідіть 35 об’єктів за номерами.')+'<div class="layout"><div><div class="mapwrap"><img src="map.webp" alt="Історична мапа Ориніна з 35 пронумерованими об’єктами">'+points.map((p,i)=>'<button class="hotspot'+(selected===i+1?' selected':'')+'" style="left:'+(p[0]/1254*100)+'%;top:'+(p[1]/1254*100)+'%" aria-label="'+(i+1)+'. '+e(p[2])+'" data-point="'+(i+1)+'"></button>').join('')+'</div><p class="note">Художня реконструкція, а не геодезичний або архівний план. Розташування частини об’єктів орієнтовне. Додаткові дослідження можуть змінити мапу.</p><p class="note" data-en-only>The illustrated map retains its original Ukrainian legend. Use the English landmark list to explore all 35 numbered locations.</p></div><aside class="card"><h3>Знайти місце</h3><input class="search topgap" id="mapSearch" placeholder="Назва або номер…" aria-label="Пошук місця"><div class="maplist" id="mapList"></div><div id="selectedInfo" class="selected-info"></div></aside></div><div class="section topgap"><div class="section-heading"><div><h2>Спогади та джерела</h2><p>Пам’ять про українське, єврейське та польське життя Ориніна. Виберіть автора, твір і розділ.</p></div><a class="btn secondary" href="library.html">До бібліотеки</a></div><div class="grid"><a class="card tile" href="library.html?author=segal"><span class="badge">Мемуари · 2 твори</span><h3>Беріл Сегал</h3><p>«Оринін — моє містечко в Україні» та спогади про Першу світову війну.</p><div class="foot">Твори та розділи</div></a><a class="card tile" href="library.html?author=lehman"><span class="badge">Мемуари · 1 твір</span><h3>Нуссін Леман</h3><p>«Спадщина, яку варто берегти» — родина, дитинство, млини, традиції та еміграція.</p><div class="foot">Читати огляди</div></a><a class="card tile" href="library.html?author=bernstein"><span class="badge">Мемуари та картографія</span><h3>Наум Бернштейн</h3><p>«Оринін — моє містечко» та історичні орієнтири для дослідження мапи.</p><div class="foot">Переглянути джерело</div></a></div><p class="note">Українські огляди та оригінали онлайн. Повні переклади опублікуємо після підтвердження прав.</p></div></div>'}
 function drawMap(q=''){let query=q.trim().toLowerCase();$('#mapList').innerHTML=points.map((p,i)=>({p,i})).filter(({p,i})=>!query||(p[2].toLowerCase().includes(query)||window.OryninI18n.translate(p[2]).toLowerCase().includes(query))||String(i+1)===query).map(({p,i})=>'<button class="mapitem '+(selected===i+1?'active':'')+'" data-point="'+(i+1)+'"><span class="number">'+(i+1)+'</span>'+e(p[2])+'</button>').join('')||'<div class="empty">Нічого не знайдено</div>';$('#selectedInfo').innerHTML='<span class="badge gold">Об’єкт '+selected+'</span><h3 style="margin-top:8px">'+e(points[selected-1][2])+'</h3><p>'+e(descriptions[selected]||'Об’єкт на художній реконструкції. Точне розташування та історичні відомості потребують зіставлення з першоджерелами.')+'</p>'}
 function community(){let cats=['Усі','Загальне','Історія','Взаємодопомога','Розвиток'];return '<div class="wrap page">'+heading('Спільнота Ориніна','Обговорення, корисні поради та зв’язок з односельцями, де б ви не жили.',button('＋ Новий допис','post'))+'<div class="tabs"><button class="tab active" data-view="posts">Тематичні обговорення</button><a class="tab" href="chat.html">Загальний чат</a></div><div class="banner"><h3>Спільний чат — тестовий запуск</h3><p>Повідомлення зберігаються в хмарній базі. Чат доступний учасникам після схвалення адміністратором.</p><div class="card-footer"><a class="btn" href="chat.html">Увійти до чату</a></div></div><div class="banner"><h3>Демо тематичних обговорень</h3><p>Дописи та коментарі в цьому розділі поки зберігаються тільки у вашому браузері.</p></div>'+'<div class="tabs">'+cats.map(c=>'<button class="tab '+(c===topic?'active':'')+'" data-topic="'+c+'">'+c+'</button>').join('')+'</div><div>'+posts.filter(p=>topic==='Усі'||p.cat===topic).map(p=>'<article class="card post"><div class="meta"><span class="badge">'+e(p.cat)+'</span>'+e(p.author)+'</div><h3>'+e(p.title)+'</h3><p>'+e(p.body)+'</p><div class="reply">'+p.comments.map(c=>'<div class="comment">'+e(c)+'</div>').join('')+'<form class="inputrow" data-comment="'+e(p.id)+'"><input class="search" placeholder="Додати коментар…" maxlength="350" aria-label="Коментар" required><button class="btn small">Відповісти</button></form></div></article>').join('')+(!posts.some(p=>topic==='Усі'||p.cat===topic)?'<div class="empty">Поки немає дописів у цій категорії.</div>':'')+'</div>'+'</div>'}
@@ -49,7 +155,7 @@ function marketPage(){let cats=['Усі','Продукти','Послуги','Р
 function educationPage(){return '<div class="wrap page">'+heading('Освіта та розвиток','Можливості для дітей, молоді й дорослих — незалежно від місця проживання.')+'<div class="grid">'+education.map(x=>'<article class="card"><span class="badge">'+x.tag+'</span><h3>'+x.title+'</h3><p>'+x.body+'</p><div class="card-footer"><a class="btn secondary small" href="'+x.url+'" target="_blank" rel="noopener noreferrer">Навчатися ↗</a></div></article>').join('')+'</div><div class="card topgap"><h3>Освітній клуб Ориніна</h3><p>Ідея майбутньої програми: онлайн-наставники з діаспори, мовні клуби, цифрові навички, допомога з професійною орієнтацією.</p><div class="card-footer"><a href="#projects" class="btn">Підтримати ініціативу →</a></div></div></div>'}
 function projectsPage(){return '<div class="wrap page">'+heading('Ініціативи громади','Пропонуйте реальні проєкти й визначайте, які напрямки є важливими для людей.',button('＋ Запропонувати ідею','idea'))+'<div class="grid">'+[...projects,...ideas].map(p=>'<article class="card"><span class="badge">'+e(p.tag)+'</span><h3>'+e(p.title)+'</h3><p>'+e(p.body)+'</p><div class="card-footer"><button class="btn '+(votes.includes(p.id)?'secondary':'')+'" data-vote="'+e(p.id)+'">'+(votes.includes(p.id)?'✓ Підтримано':'♡ Підтримати')+'</button><span class="muted">'+(votes.includes(p.id)?'1 локальний голос':'0 локальних голосів')+'</span></div></article>').join('')+'</div><p class="note">Це демонстраційне голосування — не офіційне рішення громади, збір коштів чи петиція.</p></div>'}
 function eventsPage(){return '<div class="wrap page">'+heading('Події Ориніна','Календар зустрічей, волонтерських заходів і культурного життя.')+'<div class="stack">'+events.map(x=>'<article class="card event"><div class="datebox"><strong>'+x.day+'</strong><small>'+x.month+'</small></div><div style="flex:1"><h3>'+x.title+'</h3><p>'+x.body+'</p><div class="card-footer"><button class="btn '+(joins.includes(x.id)?'secondary':'')+'" data-join="'+x.id+'">'+(joins.includes(x.id)?'✓ Цікавить':'Мені цікаво')+'</button></div></div></article>').join('')+'</div><p class="note">Дні та події умовні, лише для тесту. Реальні дати ще не додані.</p></div>'}
-function render(scroll=true){let route=location.hash.slice(1)||'home';if(!pages.includes(route))route='home';const fn={home,history:historyPage,community,market:marketPage,education:educationPage,projects:projectsPage,events:eventsPage};$('#main').innerHTML=fn[route]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+route));$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(route==='history'){drawMap();$('#mapSearch').addEventListener('input',ev=>drawMap(ev.target.value))}if(scroll)window.scrollTo(0,0)}
+function render(scroll=true){let route=location.hash.slice(1)||'home';if(!pages.includes(route))route='home';const fn={home,history:historyPage,community,market:marketPage,education:educationPage,projects:projectsPage,events:eventsPage};$('#main').innerHTML=fn[route]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+route));$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(route==='home')mountWeather();if(route==='history'){drawMap();$('#mapSearch').addEventListener('input',ev=>drawMap(ev.target.value))}if(scroll)window.scrollTo(0,0)}
 function field(label,name,type,options){let inner=type==='select'?'<select class="search" name="'+name+'" required>'+options.map(x=>'<option value="'+e(x)+'">'+e(x)+'</option>').join('')+'</select>':type==='textarea'?'<textarea class="search" name="'+name+'" required maxlength="1200"></textarea>':'<input class="search" name="'+name+'" required maxlength="120">';return '<div class="field"><label>'+e(label)+inner+'</label></div>'}
 let beforeModal;function openModal(kind){let title,fields,submit; if(kind==='post'){title='Новий допис';fields=field('Тема','cat','select',['Загальне','Історія','Взаємодопомога','Розвиток'])+field('Заголовок','title','text')+field('Текст','body','textarea');submit=d=>{posts.unshift({id:id(),cat:d.cat,title:d.title,body:d.body,author:'Ви (локальне демо)',comments:[]});save('posts',posts);view='posts';topic='Усі'}}else if(kind==='market'){title='Додати оголошення';fields=field('Категорія','cat','select',['Продукти','Послуги','Робота','Інше'])+field('Назва','title','text')+field('Ціна або умови','price','text')+field('Опис','body','textarea');submit=d=>{market.unshift({id:id(),...d});save('market',market);category='Усі'}}else{title='Запропонувати ідею';fields=field('Напрямок','tag','select',['Культура','Довкілля','Освіта','Економіка','Інше'])+field('Назва','title','text')+field('Опис','body','textarea');submit=d=>{ideas.unshift({id:id(),...d});save('ideas',ideas)}}
 beforeModal=document.activeElement;$('#dialog-title').textContent=title;$('#dialogForm').innerHTML=fields+'<p class="note">Не вводьте номер телефону, адресу чи інші особисті дані. Запис зберігається лише у цьому браузері.</p><button class="btn" type="submit">Зберегти для тесту</button>';$('#modal').hidden=false;$('#dialogForm').querySelector('input,select,textarea')?.focus();$('#dialogForm').onsubmit=ev=>{ev.preventDefault();let d=Object.fromEntries(new FormData(ev.currentTarget));Object.keys(d).forEach(k=>d[k]=d[k].trim());if(Object.values(d).some(v=>!v)){notify('Заповніть усі поля.');return}submit(d);closeModal();render(false);notify('Збережено в демоверсії.')}}
