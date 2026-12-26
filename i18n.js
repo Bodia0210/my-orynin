@@ -2,6 +2,13 @@
 (() => {
   "use strict";
   const dictionary = {
+  "Незалежна громадська ініціатива — не офіційний сайт Оринінської громади.": "An independent civic initiative — not the official website of the Orynin community.",
+  "Наша мета — сприяти цифровізації України на місцевому рівні: полегшити спілкування між усіма 17 селами Оринінської територіальної громади та підтримувати її економічний, освітній і культурний розвиток.": "Our goal is to support Ukraine’s digital transformation at the local level: make communication easier across all 17 villages of the Orynin territorial community and foster its economic, educational and cultural development.",
+  "Вітаємо всі конструктивні ідеї щодо розвитку сіл і покращення роботи громади — від місцевих мешканців та земляків з усього світу.": "We welcome all constructive ideas for developing our villages and improving how the community works, from local residents and people with roots here around the world.",
+  "Маєте пропозицію? Діліться нею у спільному чаті, знаходьте однодумців та обговорюйте спільні проєкти.": "Have a suggestion? Share it in the community chat, connect with like-minded people and discuss shared projects.",
+  "Обговорити ідею в чаті →": "Discuss an idea in the chat →",
+  "Чат доступний після схвалення учасника адміністратором. Розділ ініціатив поки працює в тестовому режимі.": "Chat is available after administrator approval. The initiatives section is still in demo mode.",
+  "Незалежна громадська ініціатива · Не офіційний сайт громади": "Independent civic initiative · Not an official municipal website",
   "Мій Оринін — 17 сіл, одна громада": "My Orynin — 17 villages, one community",
   "Наші села": "Our villages",
   "17 сіл · одна громада": "17 villages · one community",
