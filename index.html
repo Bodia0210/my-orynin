@@ -49,6 +49,7 @@ html[lang="uk"] [data-en-only]{display:none!important}
 </style><link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="chat-config.js?v=1"></script>
 <script defer src="analytics.js?v=1"></script>
+<link rel="stylesheet" href="radio.css?v=1">
 </head>
 <body>
 <header class="topbar"><div class="wrap nav"><a href="#home" class="brand"><span class="brandmark" aria-hidden="true">❧</span><span><b>Мій Оринін</b><small>ПОДІЛЛЯ · УКРАЇНА</small></span></a><button class="navbutton" id="menuBtn" aria-label="Відкрити меню" aria-expanded="false">☰</button><nav class="navlinks" id="nav" aria-label="Навігація"><a href="#home">Головна</a><a href="#history">Історія</a><a href="#community">Спільнота</a><a href="#market">Ринок</a><a href="#education">Освіта</a><a href="#projects">Ініціативи</a><a href="#events">Події</a></nav><div class="lang-switch" role="group" aria-label="Мова сайту"><button type="button" data-language="uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></div></header>
@@ -164,6 +165,22 @@ $('#main').addEventListener('click',ev=>{let b=ev.target.closest('button');if(!b
 $('#main').addEventListener('submit',ev=>{let f=ev.target;if(f.id==='chatForm'){ev.preventDefault();let msg=f.querySelector('input').value.trim();if(!msg)return;chat.push({author:'Ви (локальне демо)',text:msg});save('chat',chat);render(false)}else if(f.dataset.comment){ev.preventDefault();let msg=f.querySelector('input').value.trim();if(!msg)return;let p=posts.find(x=>x.id===f.dataset.comment);if(!p)return;p.comments.push(msg);save('posts',posts);render(false)}});
 window.addEventListener('hashchange',()=>render());render(false);
 </script>
+<aside class="orynin-radio" data-no-translate>
+  <div class="orynin-radio-inner">
+    <div class="orynin-radio-station">
+      <span class="orynin-radio-icon" aria-hidden="true">♫</span>
+      <div>
+        <strong><span class="radio-uk" lang="uk">Хіт FM</span><span class="radio-en" lang="en">Hit FM</span></strong>
+        <small><span class="radio-uk" lang="uk">Радіо онлайн</span><span class="radio-en" lang="en">Online radio</span></small>
+      </div>
+    </div>
+    <a class="orynin-radio-link" href="https://www.hitfm.ua/" target="_blank" rel="noopener noreferrer">
+      <span class="radio-uk" lang="uk">Слухати на Хіт FM</span>
+      <span class="radio-en" lang="en">Listen on Hit FM</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</aside>
 </body></html>
 
 
