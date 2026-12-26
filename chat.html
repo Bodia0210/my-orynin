@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#163d32">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<title>Загальний чат — Мій Оринін</title>
+<link rel="stylesheet" href="chat.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+<script defer src="chat-config.js?v=1"></script>
+<script defer src="chat.js?v=1"></script>
+</head>
+<body>
+<header class="topbar">
+ <div class="wrap nav">
+  <a class="brand" href="index.html#home" data-local><span class="brandmark" aria-hidden="true">❧</span><span><b data-t="brand">Мій Оринін</b><small data-t="region">ПОДІЛЛЯ · УКРАЇНА</small></span></a>
+  <nav aria-label="Навігація" class="navlinks"><a href="index.html#community" data-local data-t="back">← Спільнота</a><a href="index.html#history" data-local data-t="history">Історія</a></nav>
+  <div class="lang-switch" role="group" aria-label="Мова сайту / Site language"><button type="button" data-lang="uk" lang="uk">UA</button><button type="button" data-lang="en" lang="en">EN</button></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="page-head">
+  <span class="pill" data-t="pilot">Тестовий запуск</span>
+  <h1 data-t="heading">Загальний чат Ориніна</h1>
+  <p class="intro" data-t="intro">Спілкуйтеся з односельцями, де б ви не були. Повідомлення зберігаються на спільному сервері.</p>
+ </div>
+ <div class="layout">
+  <section class="card principal" aria-label="Chat">
+   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+   <div id="loading"><p data-t="loading">Підключаємося до сервера…</p></div>
+   <div id="auth" hidden>
+    <div class="switch" role="group" aria-label="Вхід або реєстрація / Login or registration">
+     <button type="button" id="mode-login" class="tab active" data-t="login" aria-pressed="true">Вхід</button>
+     <button type="button" id="mode-signup" class="tab" data-t="signup" aria-pressed="false">Реєстрація</button>
+    </div>
+    <h2 id="auth-heading" data-t="loginHeading">Увійдіть до спільноти</h2>
+    <p class="muted" data-t="authDescription">Це окремий обліковий запис сайту, не пароль GitHub чи Supabase.</p>
+    <form id="auth-form">
+     <label for="email" data-t="email">Електронна пошта</label>
+     <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+     <label for="password" data-t="password">Пароль</label>
+     <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+     <p id="signup-hint" class="hint" hidden data-t="signupHint">Мінімум 12 символів. Підтвердіть пошту, а потім створіть профіль.</p>
+     <button class="btn full" id="auth-submit" type="submit" data-t="login">Вхід</button>
+    </form>
+    <p class="hint" data-t="pilotAuth">Під час тестування реєстрація електронною поштою обмежена. Якщо лист не надходить, зверніться до адміністратора сайту для запрошення.</p>
+   </div>
+   <div id="profile" hidden>
+    <h2 data-t="profileHeading">Створіть профіль</h2>
+    <p class="muted" data-t="profileDescription">Ваше ім’я буде видно іншим схваленим учасникам. Електронна пошта не показується в чаті.</p>
+    <form id="profile-form">
+     <label for="display-name" data-t="displayName">Ім’я в чаті</label>
+     <input id="display-name" autocomplete="nickname" minlength="2" maxlength="80" required>
+     <button id="profile-submit" type="submit" class="btn full" data-t="requestAccess">Подати заявку на доступ</button>
+    </form>
+    <button type="button" class="linkbtn logout" data-t="logout">Вийти</button>
+   </div>
+   <div id="pending" hidden>
+    <div class="state-icon" aria-hidden="true">⌛</div>
+    <h2 data-t="pendingHeading">Заявку отримано</h2>
+    <p class="muted" data-t="pendingDesc">Після схвалення адміністратором ви зможете читати чат і надсилати повідомлення.</p>
+    <div class="row"><button class="btn" type="button" id="check-membership" data-t="check">Перевірити статус</button><button type="button" class="linkbtn logout" data-t="logout">Вийти</button></div>
+   </div>
+   <div id="suspended" hidden>
+    <h2 data-t="suspendedHeading">Доступ призупинено</h2>
+    <p class="muted" data-t="suspendedDesc">Зверніться до адміністратора сайту.</p>
+    <div class="row"><button class="btn secondary" type="button" id="check-suspended" data-t="check">Перевірити статус</button><button type="button" class="linkbtn logout" data-t="logout">Вийти</button></div>
+   </div>
+   <div id="chat" hidden>
+    <div class="chat-head">
+     <div><span class="online-dot" aria-hidden="true"></span><strong data-t="sharedRoom">Загальна кімната</strong><p class="hint" id="signed-in"></p></div>
+     <button type="button" class="linkbtn logout" data-t="logout">Вийти</button>
+    </div>
+    <div class="messages" id="messages" role="log" aria-live="off" tabindex="0" aria-label="Chat messages"></div>
+    <p class="hint sync" id="message-status" role="status"></p>
+    <form id="message-form">
+     <label class="visually-hidden" for="message" data-t="yourMessage">Ваше повідомлення</label>
+     <textarea id="message" rows="2" placeholder="Напишіть повідомлення…" data-placeholder="messagePlaceholder" maxlength="2000" required></textarea>
+     <div class="message-actions"><span class="hint" id="count">0 / 2000</span><button type="button" class="btn secondary" id="refresh-messages" data-t="refresh">Оновити</button><button type="submit" id="send" class="btn" data-t="send">Надіслати</button></div>
+    </form>
+   </div>
+   <div id="unavailable" hidden>
+    <h2 data-t="unavailableHeading">З’єднання недоступне</h2>
+    <p class="muted" data-t="unavailableDesc">Не вдалося підключитися до сервера. Спробуйте оновити сторінку.</p>
+    <button type="button" class="btn" id="retry" data-t="retry">Спробувати ще раз</button>
+   </div>
+  </section>
+  <aside class="card side">
+   <h2 data-t="rulesHeading">Правила спільноти</h2>
+   <ul>
+    <li data-t="rule1">Спілкуйтеся з повагою.</li>
+    <li data-t="rule2">Не публікуйте паролі, адреси, телефони чи інші приватні відомості.</li>
+    <li data-t="rule3">Адміністратор може приховувати повідомлення та призупиняти доступ.</li>
+   </ul>
+   <hr>
+   <p class="hint" data-t="scope">Пілотний чат: історія повідомлень спільна для схвалених учасників. Це не приватне листування. Показуються останні 100 повідомлень.</p>
+   <a class="backlink" href="index.html#community" data-local data-t="discussions">← Тематичні обговорення</a>
+  </aside>
+ </div>
+</main>
+<footer class="footer"><div class="wrap"><b data-t="brand">Мій Оринін</b><small data-t="foot">Незалежний проєкт громади · не офіційний сайт</small></div></footer>
+</body>
+</html>

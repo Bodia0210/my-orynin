@@ -2,6 +2,12 @@
 (() => {
   "use strict";
   const dictionary = {
+  "Тестова версія · спільний чат на сервері · інші інтерактивні розділи — локальне демо": "Pilot version · shared cloud chat · other interactive sections are local demos",
+  "Спільний чат — тестовий запуск": "Shared chat — pilot launch",
+  "Повідомлення зберігаються в хмарній базі. Чат доступний учасникам після схвалення адміністратором.": "Messages are stored in the cloud. Chat is available once a member is approved by an administrator.",
+  "Увійти до чату": "Enter chat",
+  "Демо тематичних обговорень": "Discussion demo",
+  "Дописи та коментарі в цьому розділі поки зберігаються тільки у вашому браузері.": "Posts and comments in this section are still stored only in your browser.",
   "Мова сайту": "Site language",
   "Мій Оринін — наше село, спільна справа": "My Orynin — Our Village, Our Shared Future",
   "Мій Оринін": "My Orynin",
@@ -406,7 +412,7 @@
   function localizeLinks(root) {
     root.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute("href");
-      if (!/^(?:\.\/)?(?:index|library)\.html(?:[?#]|$)/.test(href)) return;
+      if (!/^(?:\.\/)?(?:index|library|chat)\.html(?:[?#]|$)/.test(href)) return;
       const url = new URL(href, location.href);
       url.searchParams.set("lang", lang);
       const next = url.pathname.split("/").pop() + url.search + url.hash;
@@ -460,3 +466,4 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, {once:true});
   else initialize();
 })();
+
