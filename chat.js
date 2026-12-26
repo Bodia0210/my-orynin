@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const EN = {
-    brand:'My Orynin',region:'PODILLIA · UKRAINE',back:'← Community',history:'History',pilot:'Pilot launch',
-    heading:'Orynin community chat',intro:'Stay connected with your neighbours wherever you are. Messages are stored on our shared server.',
+    brand:'My Orynin',region:'PODILLIA · UKRAINE',back:'← Community',villages:'Our villages',history:'History',pilot:'Pilot launch',
+    heading:'Community chat',intro:'Connect with residents of all 17 villages, wherever you are. Messages are stored on our shared server.',
     loading:'Connecting to the server…',login:'Sign in',signup:'Register',loginHeading:'Sign in to the community',signupHeading:'Create an account',
     authDescription:'This is a separate website account, not your GitHub or Supabase password.',email:'Email',password:'Password',
     signupHint:'At least 12 characters. Confirm your email address, then create your profile.',
