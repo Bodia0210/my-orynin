@@ -2,6 +2,17 @@
 (() => {
   "use strict";
   const dictionary = {
+  "Мій Оринін — 17 сіл, одна громада": "My Orynin — 17 villages, one community",
+  "Наші села": "Our villages",
+  "17 сіл · одна громада": "17 villages · one community",
+  "Спільний дім,": "Our shared home,",
+  "спільне майбутнє.": "our shared future.",
+  "Єднаємо мешканців усіх 17 сіл Оринінської громади, де б вони не жили. Зберігаймо історію, спілкуймося й створюймо нові можливості разом.": "Connecting residents of all 17 villages in the Orynin community, wherever they live. Let’s preserve our history, stay connected and create new opportunities together.",
+  "Обрати своє село →": "Find your village →",
+  "Уся громада в одному місці": "The entire community in one place",
+  "Спільнота громади": "Our community",
+  "Обговорення, корисні поради та зв’язок з мешканцями всіх 17 сіл, де б ви не жили.": "Discussions, helpful advice and connections with residents of all 17 villages, wherever you live.",
+  "Події громади": "Community events",
   "Тестова версія · спільний чат на сервері · інші інтерактивні розділи — локальне демо": "Pilot version · shared cloud chat · other interactive sections are local demos",
   "Спільний чат — тестовий запуск": "Shared chat — pilot launch",
   "Повідомлення зберігаються в хмарній базі. Чат доступний учасникам після схвалення адміністратором.": "Messages are stored in the cloud. Chat is available once a member is approved by an administrator.",
