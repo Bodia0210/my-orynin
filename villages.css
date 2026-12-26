@@ -1,0 +1,50 @@
+/* Community directory and practical daily links — matches the existing Orynin palette. */
+.community-hub,.daily-panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:22px 24px;margin:0 0 16px}
+.community-hub{margin-top:16px}
+.hub-head,.village-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.hub-head h2{font-size:clamp(25px,3vw,32px)}
+.hub-head p,.village-heading p{color:var(--muted);margin-top:5px}
+.hub-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hub-favourite{margin:0 0 12px;font-weight:700;color:var(--green2)}
+.hub-favourite a{text-decoration:underline;text-underline-offset:3px}
+.village-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.village-grid.compact{grid-template-columns:repeat(5,minmax(0,1fr))}
+.village-grid.directory{gap:12px}
+.village-tile{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:49px;gap:1px;padding:10px 28px 10px 12px;border:1px solid var(--line);border-radius:8px;background:#f5f6ee;color:var(--green);font-weight:650;line-height:1.32;overflow-wrap:anywhere}
+.village-tile small{font-size:10px;font-weight:500;color:var(--muted)}
+.village-tile .village-arrow{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:21px;color:var(--green2)}
+.village-tile:hover,.village-tile.is-favourite{background:#e3ede0;border-color:#7da18a}
+.village-tile.is-favourite{box-shadow:inset 3px 0 #3c765c}
+.village-tile[hidden],#village-empty[hidden]{display:none}
+.village-grid.directory .village-tile{min-height:72px;font-size:17px;background:var(--paper)}
+.village-grid.directory .village-tile.is-favourite,.village-grid.directory .village-tile:hover{background:#e3ede0}
+.hub-help{font-size:13px;color:var(--muted);margin-top:10px}
+.hub-help:empty{display:none}
+.hub-help input{display:block;width:100%;margin-top:6px}
+.daily-panel{display:grid;grid-template-columns:minmax(160px,1fr) 2.4fr auto;gap:18px;align-items:center}
+.daily-clock{border-right:1px solid var(--line);display:grid;gap:2px;padding-right:16px}
+.daily-clock span,.daily-clock small{font-size:12px;color:var(--muted)}
+.daily-clock strong{font-variant-numeric:tabular-nums;font-size:32px;font-weight:750;line-height:1.12;color:var(--green)}
+.daily-main h3{font-size:15px;margin-bottom:7px}
+.daily-links{display:flex;flex-wrap:wrap;gap:6px 15px}
+.daily-links a,.community-source a,.village-back{color:var(--green2);font-weight:650;text-underline-offset:3px}
+.daily-links a:hover,.community-source a:hover,.village-back:hover{text-decoration:underline}
+.daily-links a{font-size:13px}
+.village-search-row{margin:0 0 18px;display:grid;gap:6px;max-width:540px}
+.village-search-row label{font-weight:650}
+.village-search-row input{width:100%}
+.community-source{font-size:12px;line-height:1.7;margin:20px 0;color:var(--muted)}
+.community-source a{text-decoration:underline}
+.village-back{display:inline-block;margin-bottom:22px;font-size:14px}
+.village-heading{align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px}
+.village-heading h1{font-size:clamp(34px,5vw,56px);overflow-wrap:anywhere}
+.village-practical{margin:28px 0}
+.village-practical h2,.village-contribute h2{font-size:clamp(23px,3vw,31px);margin-bottom:14px}
+.village-link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.village-action{display:block;padding:15px 18px;background:var(--paper);border:1px solid var(--line);border-radius:9px;color:var(--green2);font-weight:650}
+.village-action:hover{border-color:#7da18a;background:#eaf0e6}
+.village-contribute p{margin:0 0 16px;color:var(--muted);max-width:750px}
+@media(max-width:1050px){.village-grid.compact{grid-template-columns:repeat(4,minmax(0,1fr))}.daily-panel{grid-template-columns:160px minmax(0,1fr)}.daily-chat{grid-column:2}}
+@media(min-width:761px) and (max-width:940px){.community-expanded .nav{flex-wrap:wrap;min-height:65px}.community-expanded .navbutton{display:block;order:2}.community-expanded .nav .brand{order:0}.community-expanded .nav .lang-switch{order:1;margin-left:auto}.community-expanded .navlinks{display:none;width:100%;order:3;flex-wrap:wrap;padding:5px 0 13px}.community-expanded .navlinks.open{display:flex}}
+@media(max-width:760px){.community-hub,.daily-panel{padding:16px}.village-grid,.village-grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))}.village-grid.directory .village-tile{font-size:15px;min-height:61px}.village-heading{align-items:flex-start}.daily-panel{grid-template-columns:1fr 1.5fr;gap:12px}.daily-chat{grid-column:1/-1}.daily-chat .btn{width:100%;text-align:center}}
+@media(max-width:480px){.village-grid,.village-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr))}.village-link-grid{grid-template-columns:1fr}.daily-panel{grid-template-columns:1fr}.daily-clock{border-right:none;border-bottom:1px solid var(--line);padding:0 0 10px}.daily-chat{grid-column:1}.hub-head{gap:10px}.village-tile{font-size:13px;padding-left:9px}}
