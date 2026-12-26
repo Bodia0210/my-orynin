@@ -13,6 +13,8 @@
     if(file==='chat.html')return 'chat';
     if(file==='library.html')return 'library';
     const hash=location.hash.slice(1);
+    // Directory and village pages are aggregated under the existing community category.
+    if(hash==='villages'||hash.startsWith('villages/'))return 'community';
     return routes.has(hash)?hash:'home';
   }
   function dayKey(){
