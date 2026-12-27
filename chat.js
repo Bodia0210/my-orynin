@@ -28,7 +28,7 @@
     village_17:'Shustivtsi',
     village_18:'Outside the community',
     signupHint:'At least 12 characters. Confirm your email address, then create your profile.',
-    pilotAuth:'Email registration is limited during this pilot. If you do not receive a message, contact the site administrator.',
+    pilotAuth:'We recommend signing in with Google. Email registration and password recovery are currently limited. If you do not receive a message, contact the site administrator.',
     profileHeading:'Create your profile',profileDescription:'Your display name is visible to active members. Your email address is not shown in the chat.',
     displayName:'Display name',requestAccess:'Create profile',logout:'Sign out',pendingHeading:'Profile awaiting review',
     pendingDesc:'This profile is awaiting administrator review. Check your status or contact the administrator.',check:'Check status',suspendedHeading:'Access suspended',
