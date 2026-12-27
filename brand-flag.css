@@ -1,0 +1,15 @@
+/* Original community-project flag: keep its 3:2 proportions, with no circular crop. */
+.brand > .orynin-brand-flag {
+  width:60px;
+  height:40px;
+  aspect-ratio:3/2;
+  display:block;
+  object-fit:contain;
+  flex:0 0 auto;
+  border:0;
+  border-radius:3px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.27);
+}
+@media(max-width:380px) {
+  .brand > .orynin-brand-flag {width:45px;height:30px}
+}
