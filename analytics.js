@@ -12,6 +12,7 @@
     const file=location.pathname.split('/').pop();
     if(file==='chat.html')return 'chat';
     if(file==='library.html')return 'library';
+    if(file==='sadowski.html'||file==='sadowski-en.html')return 'history';
     const hash=location.hash.slice(1);
     // Directory and village pages are aggregated under the existing community category.
     if(hash==='villages'||hash.startsWith('villages/'))return 'community';
@@ -72,3 +73,4 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+
