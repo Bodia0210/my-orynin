@@ -5,6 +5,8 @@
     heading:'Community chat',intro:'Connect with residents of all 17 villages, wherever you are. Messages are stored on our shared server.',
     loading:'Connecting to the server…',login:'Sign in',signup:'Register',loginHeading:'Sign in to the community',signupHeading:'Create an account',
     authDescription:'This is a separate website account, not your GitHub or Supabase password.',email:'Email',password:'Password',
+    googleSignIn:'Continue with Google',googlePrivacyHint:'No new password. Create your profile and wait for administrator approval before joining the conversation.',orEmail:'or use email',
+    googleFailed:'Could not sign in with Google. Please try again or contact the administrator.',
     signupVillage:'Your village (optional)',signupVillagePrivacy:'Only you and the site owner can see your choice. This is not proof of residence.',
     village_0:'Prefer not to say',
     village_1:'Adamivka',
@@ -26,7 +28,7 @@
     village_17:'Shustivtsi',
     village_18:'Outside the community',
     signupHint:'At least 12 characters. Confirm your email address, then create your profile.',
-    pilotAuth:'Email registration is limited during this pilot. If you do not receive a message, ask the site administrator for an invitation.',
+    pilotAuth:'Email registration is limited during this pilot. If you do not receive a message, contact the site administrator.',
     profileHeading:'Create your profile',profileDescription:'Your display name is visible to approved members. Your email address is not shown in the chat.',
     displayName:'Display name',requestAccess:'Request access',logout:'Sign out',pendingHeading:'Request received',
     pendingDesc:'Once an administrator approves your request, you can read and send messages.',check:'Check status',suspendedHeading:'Access suspended',
@@ -65,6 +67,7 @@
     recoverySaveFailed:'Could not change your password. Try a different password or request a new recovery link.' 
   };
   const UK = {
+    googleFailed:'Не вдалося увійти через Google. Спробуйте ще раз або зверніться до адміністратора.',
     signupHeading:'Створіть обліковий запис',messagePlaceholder:'Напишіть повідомлення…',
     authFailed:'Не вдалося увійти. Перевірте пошту, пароль і підтвердження пошти або зверніться до адміністратора.',
     signupFailed:'Не вдалося завершити реєстрацію. Поштова служба пілотного проєкту має обмеження. Зверніться до адміністратора.',
@@ -126,6 +129,26 @@
   const recoveryFromUrl=initialFragment.get('type')==='recovery';
   const initialRecoveryToken=recoveryFromUrl?initialFragment.get('access_token'):null;
   const recoveryKey='orynin-password-recovery-v1';
+  const googleIntentKey='orynin-google-signin-v1';
+  let googleIntent=false,authBusy=false,profileFor=null;
+  try{googleIntent=sessionStorage.getItem(googleIntentKey)==='1';}catch{}
+  const clearGoogleIntent=()=>{googleIntent=false;try{sessionStorage.removeItem(googleIntentKey);}catch{}};
+  function setAuthBusy(value){
+    authBusy=value;
+    for(const id of ['auth-submit','mode-login','mode-signup','forgot-password','google-signin'])busy($(id),value);
+  }
+  const villageChoice=(value,select)=>Array.from(select.options).some(o=>o.value===value)?value:'';
+  function prepareNewProfile(){
+    if(profileFor!==account?.id){
+      profileFor=account?.id||null;
+      $('display-name').value='';
+      $('profile-village').value=villageChoice(account?.user_metadata?.orynin_village,$('profile-village'));
+    }
+    show('profile');
+  }
+  function resetGoogleButton(){if(authBusy&&currentPanel==='auth'&&googleIntent){clearGoogleIntent();setAuthBusy(false);}}
+  window.addEventListener('pageshow',e=>{if(e.persisted)resetGoogleButton();});
+
   let recoveryUserId=null, recoveryComplete=false;
   let recoveryMarker=null;
   try{recoveryMarker=sessionStorage.getItem(recoveryKey);}catch{}
@@ -157,6 +180,20 @@
     $('forgot-password').hidden=signup;
     notice();
   }
+  $('google-signin').onclick=async()=>{
+    if(!client||authBusy||window.ORYNIN_CHAT_CONFIG.googleOAuthEnabled!==true||currentPanel!=='auth')return;
+    setAuthBusy(true);notice();$('password').value='';
+    try{
+      clearRecovery();
+      googleIntent=true;
+      try{sessionStorage.setItem(googleIntentKey,'1');}catch{}
+      const redirect=new URL('chat.html',location.href);redirect.search='';redirect.hash='';
+      // The existing browser session and membership checks handle the return.
+      const r=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect.href,scopes:'openid email profile',queryParams:{prompt:'select_account'}}});
+      if(r.error||!r.data?.url)throw Error('oauth');
+      // SDK redirects automatically; retain the busy state until navigation.
+    }catch{clearGoogleIntent();setAuthBusy(false);notice('googleFailed',true);}
+  };
   $('mode-login').onclick=()=>setMode('login');
   $('mode-signup').onclick=()=>setMode('signup');
   $('forgot-password').onclick=()=>{
@@ -220,6 +257,7 @@
     if(next&&(recoveryUserId||recoveryMarker)&&recoveryUserId!==next.id)clearRecovery();
     if(!force && next?.id===account?.id && currentPanel!=='loading' && currentPanel!=='unavailable')return;
     const v=++version;account=next;clearChat();notice();
+    if(!next){profileFor=null;$('display-name').value='';$('profile-village').value='';}
     if(!next){show('auth');return;}
     show('loading');
     await checkProfile(v);
@@ -233,7 +271,7 @@
     if(v!==version)return;
     if(result.error){clearChat();show('unavailable');notice('profileLoadFailed',true);return;}
     profile=result.data;
-    if(!profile){show('profile');return;}
+    if(!profile){prepareNewProfile();return;}
     if(profile.membership==='pending'){clearChat();profile=result.data;show('pending');return;}
     if(profile.membership!=='approved'){clearChat();profile=result.data;show('suspended');return;}
     $('signed-in').textContent=t('accountAs')+' '+profile.display_name;
@@ -283,10 +321,10 @@
     finally{refreshBusy=false;busy($('refresh-messages'),false);}
   }
   $('auth-form').addEventListener('submit',async ev=>{
-    ev.preventDefault();if(!client)return;
+    ev.preventDefault();if(!client||authBusy)return;
     const email=$('email').value.trim(), password=$('password').value, signup=mode==='signup';
     if(signup && password.length<12){notice('passwordLength',true);return;}
-    busy($('auth-submit'),true);busy($('mode-login'),true);busy($('mode-signup'),true);busy($('forgot-password'),true);notice();
+    setAuthBusy(true);notice();
     try{
       const redirect=new URL('chat.html',location.href);redirect.search='';redirect.hash='';
       const choice=$('signup-village').value;
@@ -297,14 +335,23 @@
       else if(signup){setMode('login');notice('confirmEmail');}
       else notice('authFailed',true);
     }catch{notice(signup?'signupFailed':'selectError',true);}
-    finally{$('password').value='';busy($('auth-submit'),false);busy($('mode-login'),false);busy($('mode-signup'),false);busy($('forgot-password'),false);}
+    finally{$('password').value='';setAuthBusy(false);}
   });
   $('profile-form').addEventListener('submit',async ev=>{
     ev.preventDefault();const name=$('display-name').value.trim();
     if(name.length<2||name.length>80){notice('invalidName',true);return;}
-    if(!account)return;const v=version;busy($('profile-submit'),true);notice();
+    if(!account||currentPanel!=='profile'||$('profile-submit').disabled)return;const v=version,accountId=account.id;busy($('profile-submit'),true);notice();
     try{
-      const r=await client.from('orynin_profiles').insert({id:account.id,display_name:name});
+      const select=$('profile-village'),choice=villageChoice(select.value,select);
+      const previous=villageChoice(account?.user_metadata?.orynin_village,select);
+      if(choice!==previous){
+        const u=await client.auth.updateUser({data:{orynin_village:choice||null}});
+        if(v!==version||account?.id!==accountId)return;
+        if(u.error||u.data?.user?.id!==accountId){notice('profileFailed',true);return;}
+        account=u.data.user;
+      }
+      // Membership is always assigned by the database, never by OAuth metadata.
+      const r=await client.from('orynin_profiles').insert({id:accountId,display_name:name});
       if(v!==version)return;
       if(r.error && r.error.code!=='23505'){notice('profileFailed',true);return;}
       await checkProfile(v);
@@ -346,13 +393,14 @@
     try{
       const c=window.ORYNIN_CHAT_CONFIG;
       if(!window.supabase?.createClient||!c||!c.publishableKey.startsWith('sb_publishable_'))throw Error('configuration');
+      $('google-signin-wrap').hidden=c.googleOAuthEnabled!==true;
       client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       client.auth.onAuthStateChange((event,session)=>{
         if(event==='PASSWORD_RECOVERY' && session?.user?.id){
           recoveryUserId=session.user.id;
           setTimeout(()=>beginRecovery(session),0);return;
         }
-        if(event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION')return;
+        if(event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'||event==='USER_UPDATED')return;
         setTimeout(()=>syncSession(session),0);
       });
       const r=await client.auth.getSession();
@@ -368,7 +416,8 @@
         await syncSession(null,true);notice('recoveryExpired',true);return;
       }
       await syncSession(session,true);
-      if(authErrorFromUrl&&!account)notice('authExpired',true);
+      if(authErrorFromUrl&&!account)notice(googleIntent?'googleFailed':'authExpired',true);
+      clearGoogleIntent();setAuthBusy(false);
     }catch{show('unavailable');notice('selectError',true);}
   }
   initialize();

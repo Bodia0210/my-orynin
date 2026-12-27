@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>Загальний чат — Мій Оринін</title>
-<link rel="stylesheet" href="chat.css?v=2">
+<link rel="stylesheet" href="chat.css?v=3">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
-<script defer src="chat-config.js?v=1"></script>
-<script defer src="chat.js?v=4"></script>
+<script defer src="chat-config.js?v=2"></script>
+<script defer src="chat.js?v=5"></script>
 <link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="analytics.js?v=1"></script>
 <link rel="stylesheet" href="radio.css?v=1">
@@ -41,6 +41,11 @@
     </div>
     <h2 id="auth-heading" data-t="loginHeading">Увійдіть до спільноти</h2>
     <p class="muted" data-t="authDescription">Це окремий обліковий запис сайту, не пароль GitHub чи Supabase.</p>
+    <div id="google-signin-wrap" class="google-signin-wrap" hidden>
+     <button type="button" id="google-signin" class="google-signin"><span class="google-letter" aria-hidden="true">G</span><span data-t="googleSignIn">Продовжити з Google</span></button>
+     <p class="hint" data-t="googlePrivacyHint">Без нового пароля. Перш ніж спілкуватися, створіть профіль і дочекайтеся схвалення адміністратора.</p>
+     <div class="auth-divider"><span data-t="orEmail">або електронною поштою</span></div>
+    </div>
     <form id="auth-form">
      <label for="email" data-t="email">Електронна пошта</label>
      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
@@ -75,7 +80,7 @@
      <button class="btn full" id="auth-submit" type="submit" data-t="login">Вхід</button>
     </form>
     <button type="button" id="forgot-password" class="linkbtn" data-t="forgotPassword">Забули пароль?</button>
-    <p class="hint" data-t="pilotAuth">Під час тестування реєстрація електронною поштою обмежена. Якщо лист не надходить, зверніться до адміністратора сайту для запрошення.</p>
+    <p class="hint" data-t="pilotAuth">Під час тестування реєстрація електронною поштою обмежена. Якщо лист не надходить, зверніться до адміністратора сайту.</p>
    </div>
    <div id="recovery-request" hidden>
     <h2 data-t="recoveryHeading">Відновлення пароля</h2>
@@ -114,6 +119,31 @@
     <form id="profile-form">
      <label for="display-name" data-t="displayName">Ім’я в чаті</label>
      <input id="display-name" autocomplete="nickname" minlength="2" maxlength="80" required>
+     <div id="profile-village-wrap">
+      <label for="profile-village" data-t="signupVillage">Ваше село (необов’язково)</label>
+      <select id="profile-village" autocomplete="off">
+       <option value="" data-t="village_0">Не вказувати</option>
+       <option value="adamivka" data-t="village_1">Адамівка</option>
+       <option value="dobrovillia" data-t="village_2">Добровілля</option>
+       <option value="zalissia-pershe" data-t="village_3">Залісся Перше</option>
+       <option value="kadyivtsi" data-t="village_4">Кадиївці</option>
+       <option value="kizia" data-t="village_5">Кізя</option>
+       <option value="niverka" data-t="village_6">Ніверка</option>
+       <option value="novovolodymyrivka" data-t="village_7">Нововолодимирівка</option>
+       <option value="orynin" data-t="village_8">Оринін</option>
+       <option value="paraivka" data-t="village_9">Параївка</option>
+       <option value="pidpylippia" data-t="village_10">Підпилип’я</option>
+       <option value="podoliany" data-t="village_11">Подоляни</option>
+       <option value="pryvorottia" data-t="village_12">Привороття</option>
+       <option value="ripyntsi" data-t="village_13">Ріпинці</option>
+       <option value="surzha" data-t="village_14">Суржа</option>
+       <option value="teklivka" data-t="village_15">Теклівка</option>
+       <option value="chornokozyntsi" data-t="village_16">Чорнокозинці</option>
+       <option value="shustivtsi" data-t="village_17">Шустівці</option>
+       <option value="outside" data-t="village_18">За межами громади</option>
+      </select>
+      <p class="hint" data-t="signupVillagePrivacy">Вибір бачить лише власник сайту та ви. Це не підтвердження місця проживання.</p>
+     </div>
      <button id="profile-submit" type="submit" class="btn full" data-t="requestAccess">Подати заявку на доступ</button>
     </form>
     <button type="button" class="linkbtn logout" data-t="logout">Вийти</button>
