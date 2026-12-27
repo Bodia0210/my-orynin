@@ -105,27 +105,61 @@
     else if(m.status==='suspended'&&m.email_confirmed_at)buttons.append(memberButton('Відновити доступ','secondary',()=>moderateMember(m,'approved')));
     row.append(person,detail,buttons);return row;
   }
+  function memberFailureCode(value,fallback){
+    const code=String(value||'');
+    return /^[A-Za-z0-9_-]{1,24}$/.test(code)?code:fallback;
+  }
+  function decodeMembers(data){
+    // PostgREST normally decodes jsonb automatically. Accept the same array
+    // when an intermediary provides it as serialized JSON.
+    if(typeof data==='string')data=JSON.parse(data);
+    if(!Array.isArray(data))throw new Error('Invalid response');
+    if(data.some(m=>!m||typeof m!=='object'||typeof m.id!=='string'))throw new Error('Invalid member row');
+    return data;
+  }
   async function loadMembers(){
     if(!session?.user?.id||disposed||$('dashboard').hidden)return;
     const uid=session.user.id,ticket=++memberEpoch;
+    const current=()=>ticket===memberEpoch&&!disposed&&session?.user?.id===uid&&!$('dashboard').hidden;
+    const args={p_scope:$('member-filter').value,p_query:$('member-query').value.trim(),p_offset:memberOffset};
+    let stage='connection';
     $('member-list').replaceChildren();$('member-pages').hidden=true;
     memberMessage('Завантажуємо користувачів…');
     try{
-      const {data,error}=await client.rpc('orynin_owner_members',{p_scope:$('member-filter').value,p_query:$('member-query').value.trim(),p_offset:memberOffset});
-      if(ticket!==memberEpoch||disposed||session?.user?.id!==uid||$('dashboard').hidden)return;
+      let response=await client.rpc('orynin_owner_members',args);
+      if(!current())return;
+      if(response.error&&(response.status===0||response.status===429||response.status>=500)){
+        await new Promise(resolve=>setTimeout(resolve,900));
+        if(!current())return;
+        response=await client.rpc('orynin_owner_members',args);
+        if(!current())return;
+      }
+      const {data,error,status:httpStatus}=response;
       if(error){
         if(error.code==='PGRST202'||error.code==='42883'){memberMessage('Керування користувачами ще потребує одноразової активації в Supabase.');return}
-        throw error;
+        const code=memberFailureCode(error.code,'HTTP-'+(Number(httpStatus)||0));
+        memberMessage('Не вдалося отримати список із сервера. Код: '+code+'.',true);
+        return;
       }
-      if(!Array.isArray(data))throw Error('Invalid members');
-      if(!data.length&&memberOffset>0){memberOffset=Math.max(0,memberOffset-30);return loadMembers()}
-      const list=data.slice(0,30);
-      for(const m of list)$('member-list').append(memberRow(m));
+      stage='response';
+      const members=decodeMembers(data);
+      if(!members.length&&memberOffset>0){memberOffset=Math.max(0,memberOffset-30);return loadMembers()}
+      stage='display';
+      const list=members.slice(0,30);
+      const rows=list.map(memberRow);
+      if(!current())return;
+      $('member-list').replaceChildren(...rows);
       memberMessage(list.length?'Час реєстрації — київський. Село повідомляє сам користувач.':'За цим фільтром немає користувачів.');
-      $('member-prev').disabled=memberOffset===0;$('member-next').disabled=data.length<=30;
+      $('member-prev').disabled=memberOffset===0;$('member-next').disabled=members.length<=30;
       $('member-page').textContent='Сторінка '+(Math.floor(memberOffset/30)+1);
-      $('member-pages').hidden=memberOffset===0&&data.length<=30;
-    }catch(e){if(ticket===memberEpoch&&!disposed){$('member-list').replaceChildren();memberMessage('Не вдалося отримати список. Перевір доступ або спробуй ще раз.',true)}}
+      $('member-pages').hidden=memberOffset===0&&members.length<=30;
+    }catch(e){
+      if(current()){
+        $('member-list').replaceChildren();
+        const code=memberFailureCode(e?.name,'Error');
+        memberMessage('Не вдалося завантажити список. Код: '+stage+'-'+code+'.',true);
+      }
+    }
   }
   async function moderateMember(m,status){
     if(memberBusy||!session?.user?.id||disposed||$('dashboard').hidden||m.protected_account)return;
