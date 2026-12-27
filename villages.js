@@ -46,7 +46,7 @@
       '<div class="village-grid compact">'+villages.map(tile).join('')+'</div><p class="hub-help" id="village-share-status" role="status"></p></section>';
   }
   function dailyPanel(){
-    return '<section class="daily-panel" data-no-translate aria-label="'+t('Щодня корисне','Daily essentials')+'"><div class="daily-clock"><span>'+t('Місцевий час · Україна','Local time · Ukraine')+'</span><strong id="community-clock">—</strong><small id="community-date"></small></div><div class="daily-main"><h3>'+t('Корисно сьогодні','Useful today')+'</h3>'+officialLinks()+'</div><div class="daily-chat"><a class="btn" href="chat.html?lang='+lang()+'">'+t('Загальний чат громади →','Community chat →')+'</a></div></section>';
+    return '<section class="daily-panel" data-no-translate aria-label="'+t('Щодня корисне','Daily essentials')+'"><div class="daily-main"><h3>'+t('Корисно сьогодні','Useful today')+'</h3>'+officialLinks()+'</div><div class="daily-chat"><a class="btn" href="chat.html?lang='+lang()+'">'+t('Загальний чат громади →','Community chat →')+'</a></div></section>';
   }
   function directory(){
     return '<div class="wrap page" data-no-translate><div class="page-head"><div><h1>'+t('Наша громада','Our community')+'</h1><p>'+t('17 сіл Кам’янець-Подільського району. Знайдіть своє село та поділіться його сторінкою.','17 villages in Kamianets-Podilskyi district. Find your village and share its page.')+'</p></div><button class="btn secondary" data-village-share="directory">'+t('Поділитися громадою','Share the community')+'</button></div><div class="village-search-row"><label for="village-search">'+t('Пошук села','Find a village')+'</label><input class="search" type="search" id="village-search" placeholder="'+t('Назва українською або англійською…','Name in Ukrainian or English…')+'" autocomplete="off"></div><div class="village-grid directory">'+villages.map(tile).join('')+'</div><p id="village-empty" class="empty" hidden>'+t('Село не знайдено.','No villages match.')+'</p><p class="hub-help" id="village-share-status" role="status"></p><div class="community-source">'+t('Склад громади: ','Community directory: ')+ext(source,t('державний портал «Децентралізація»','Decentralization portal'))+' · '+ext(source2,t('решта населених пунктів','remaining villages'))+'</div>'+dailyPanel()+'</div>';
@@ -60,14 +60,7 @@
       '<div class="community-source">'+t('Код КАТОТТГ: ','Official settlement code: ')+esc(v.code)+' · '+ext(source,t('Джерело','Source'))+' · '+ext(source2,t('Повний перелік (продовження)','Directory (continued)'))+'</div></div>';
   }
   function render(){const v=selected();return v?villagePage(v):directory();}
-  function clock(){
-    const el=document.getElementById('community-clock');if(!el)return;
-    const d=new Date(), locale=lang()==='en'?'en-GB':'uk-UA', zone={timeZone:'Europe/Kyiv'};
-    el.textContent=d.toLocaleTimeString(locale,{...zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    const date=document.getElementById('community-date');if(date)date.textContent=d.toLocaleDateString(locale,{...zone,weekday:'long',day:'numeric',month:'long'});
-  }
   function mount(){
-    clock();
     const input=document.getElementById('village-search');
     if(!input)return;
     const normalize=s=>s.normalize('NFKC').toLocaleLowerCase().replace(/[’'ʼ\-\s]/g,'');
@@ -103,6 +96,5 @@
       status(was?t('Вибір скинуто.','Preference cleared.'):t('Збережено лише в цьому браузері.','Saved only in this browser.'));
     }catch{status(t('Не вдалося зберегти вибір у браузері.','Could not save your preference in this browser.'));}
   });
-  setInterval(clock,15000);
   window.OryninVillages={homePanel,dailyPanel,render,mount};
 })();
