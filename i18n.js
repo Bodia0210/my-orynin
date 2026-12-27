@@ -20,7 +20,7 @@
   "Спільнота громади": "Our community",
   "Обговорення, корисні поради та зв’язок з мешканцями всіх 17 сіл, де б ви не жили.": "Discussions, helpful advice and connections with residents of all 17 villages, wherever you live.",
   "Події громади": "Community events",
-  "Тестова версія · спільний чат на сервері · інші інтерактивні розділи — локальне демо": "Pilot version · shared cloud chat · other interactive sections are local demos",
+  "Тестова версія · спільний чат та ініціативи · ринок, тематичні дописи й події — локальне демо": "Pilot version · shared chat and initiatives · market, topic posts and events are local demos",
   "Спільний чат — тестовий запуск": "Shared chat — pilot launch",
   "Повідомлення зберігаються в хмарній базі. Чат доступний учасникам після схвалення адміністратором.": "Messages are stored in the cloud. Chat is available once a member is approved by an administrator.",
   "Увійти до чату": "Enter chat",
@@ -484,4 +484,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, {once:true});
   else initialize();
 })();
+
 

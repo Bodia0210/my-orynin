@@ -1,0 +1,34 @@
+#shared-initiatives{padding-bottom:55px}
+#shared-initiatives [hidden]{display:none!important}
+.initiative-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.initiative-account{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#e7ede1;border:1px solid #d6dfd1;border-radius:10px;padding:15px 18px;margin-bottom:20px;font-size:14px}
+.initiative-account span{flex:1 1 280px}
+.initiative-account p{margin:0}
+.initiative-notice{background:#e7ede1;border:1px solid #d6dfd1;border-radius:9px;padding:12px 15px;margin-bottom:15px}
+.initiative-notice.error{background:#f6e6de;border-color:#e8c7b6;color:#773d2a}
+.initiative-drafts{margin:20px 0 28px;border:1px solid #d9c699;background:#f3eadd;border-radius:12px;padding:18px}
+.initiative-draft-head h2{font-size:27px;margin-bottom:6px}
+.initiative-draft-head p{margin-bottom:15px}
+.initiative-draft{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.initiative-draft .initiative-body{max-height:200px;overflow:auto;width:100%}
+.initiative-draft button{margin-top:auto}
+.initiative-editor{margin:20px 0 28px;scroll-margin-top:100px}
+.initiative-editor h2{font-size:28px}
+.initiative-form .field span,.initiative-comment-form .field span{display:block;margin-bottom:5px}
+.initiative-form textarea,.initiative-comment-form textarea{min-height:100px;resize:vertical}
+.initiative-list{display:grid;gap:16px;max-width:925px}
+.initiative-card{padding:23px 26px}
+.initiative-card .initiative-title{font-family:Georgia,serif;font-size:clamp(22px,3vw,28px);margin:8px 0 12px}
+.initiative-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.initiative-card .initiative-body{color:var(--ink)}
+.initiative-card>.initiative-actions{margin-top:18px}
+.initiative-count{font-variant-numeric:tabular-nums;color:var(--green2);font-size:14px}
+.initiative-discussion{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.initiative-discussion h3{margin-bottom:12px}
+.initiative-discussion .initiative-actions{margin:10px 0}
+.initiative-comment p{margin-top:3px}
+.initiative-comment button{margin-top:8px}
+.initiative-pager{margin-top:14px}
+#shared-initiatives button:disabled{cursor:not-allowed;opacity:.5;transform:none}
+#shared-initiatives .btn{white-space:normal;text-align:center}
+@media(max-width:600px){.initiative-card{padding:17px}.initiative-drafts{padding:12px}.initiative-account{padding:12px}.initiative-actions .btn{font-size:13px}}
