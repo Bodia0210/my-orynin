@@ -14,7 +14,7 @@
   const ids=['browsers','views','average','accounts','approved','pending-members','pending-ideas'];
   let client,session=null,revision=0,disposed=false,authEpoch=0,loggingOut=false;
   let memberEpoch=0,memberOffset=0,memberBusy=false;
-  const memberStatus={pending:'Очікує схвалення',approved:'Схвалено',suspended:'Доступ призупинено',incomplete:'Не створено профіль',unconfirmed:'Пошта не підтверджена'};
+  const memberStatus={pending:'Очікує схвалення',approved:'Активний',suspended:'Доступ призупинено',incomplete:'Не створено профіль',unconfirmed:'Пошта не підтверджена'};
   const memberTime=value=>{const d=new Date(value);return value&&!isNaN(d.getTime())?new Intl.DateTimeFormat('uk-UA',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Kyiv'}).format(d):'—'};
   function clearMembers(){
     memberEpoch++;memberBusy=false;

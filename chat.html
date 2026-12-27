@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="chat.css?v=3">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=3"></script>
-<script defer src="chat.js?v=5"></script>
+<script defer src="chat.js?v=6"></script>
 <link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="analytics.js?v=1"></script>
 <link rel="stylesheet" href="radio.css?v=1">
@@ -43,7 +43,7 @@
     <p class="muted" data-t="authDescription">Це окремий обліковий запис сайту, не пароль GitHub чи Supabase.</p>
     <div id="google-signin-wrap" class="google-signin-wrap" hidden>
      <button type="button" id="google-signin" class="google-signin"><span class="google-letter" aria-hidden="true">G</span><span data-t="googleSignIn">Продовжити з Google</span></button>
-     <p class="hint" data-t="googlePrivacyHint">Без нового пароля. Перш ніж спілкуватися, створіть профіль і дочекайтеся схвалення адміністратора.</p>
+     <p class="hint" data-t="googlePrivacyHint">Без нового пароля. Підтвердьте вхід через Google, створіть профіль і одразу долучайтеся до спілкування.</p>
      <div class="auth-divider"><span data-t="orEmail">або електронною поштою</span></div>
     </div>
     <form id="auth-form">
@@ -115,7 +115,7 @@
    </div>
    <div id="profile" hidden>
     <h2 data-t="profileHeading">Створіть профіль</h2>
-    <p class="muted" data-t="profileDescription">Ваше ім’я буде видно іншим схваленим учасникам. Електронна пошта не показується в чаті.</p>
+    <p class="muted" data-t="profileDescription">Ваше ім’я буде видно іншим активним учасникам. Електронна пошта не показується в чаті.</p>
     <form id="profile-form">
      <label for="display-name" data-t="displayName">Ім’я в чаті</label>
      <input id="display-name" autocomplete="nickname" minlength="2" maxlength="80" required>
@@ -144,14 +144,14 @@
       </select>
       <p class="hint" data-t="signupVillagePrivacy">Вибір бачить лише власник сайту та ви. Це не підтвердження місця проживання.</p>
      </div>
-     <button id="profile-submit" type="submit" class="btn full" data-t="requestAccess">Подати заявку на доступ</button>
+     <button id="profile-submit" type="submit" class="btn full" data-t="requestAccess">Створити профіль</button>
     </form>
     <button type="button" class="linkbtn logout" data-t="logout">Вийти</button>
    </div>
    <div id="pending" hidden>
     <div class="state-icon" aria-hidden="true">⌛</div>
-    <h2 data-t="pendingHeading">Заявку отримано</h2>
-    <p class="muted" data-t="pendingDesc">Після схвалення адміністратором ви зможете читати чат і надсилати повідомлення.</p>
+    <h2 data-t="pendingHeading">Профіль очікує розгляду</h2>
+    <p class="muted" data-t="pendingDesc">Цей профіль очікує перевірки адміністратором. Перевірте статус або зверніться до адміністратора.</p>
     <div class="row"><button class="btn" type="button" id="check-membership" data-t="check">Перевірити статус</button><button type="button" class="linkbtn logout" data-t="logout">Вийти</button></div>
    </div>
    <div id="suspended" hidden>
@@ -186,7 +186,7 @@
     <li data-t="rule3">Адміністратор може приховувати повідомлення та призупиняти доступ.</li>
    </ul>
    <hr>
-   <p class="hint" data-t="scope">Пілотний чат: історія повідомлень спільна для схвалених учасників. Це не приватне листування. Показуються останні 100 повідомлень.</p>
+   <p class="hint" data-t="scope">Пілотний чат: історія повідомлень спільна для активних учасників. Це не приватне листування. Показуються останні 100 повідомлень.</p>
    <a class="backlink" href="index.html#community" data-local data-t="discussions">← Тематичні обговорення</a>
   </aside>
  </div>

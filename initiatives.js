@@ -77,7 +77,7 @@
     if(!data.signed_in){
       parts.account.append(e('span','',t('Читання доступне всім. Для пропозицій, голосування й коментарів потрібен обліковий запис спільноти.','Everyone can read. To submit, vote or comment, use your community account.')),link(t('Увійти / зареєструватися','Sign in / register'),accountURL));
     }else if(!data.can_participate){
-      parts.account.append(e('span','',t('Щоб пропонувати ідеї та брати участь у голосуванні, завершіть створення профілю й дочекайтеся схвалення.','Complete your profile and wait for membership approval before submitting or voting.')),link(t('Перевірити профіль','Check profile'),accountURL));
+      parts.account.append(e('span','',t('Для пропозицій і голосування потрібен активний профіль. Завершіть його створення або перевірте статус доступу.','An active profile is required to submit or vote. Complete your profile or check your access status.')),link(t('Перевірити профіль','Check profile'),accountURL));
     }else{
       parts.account.append(e('span','',data.is_admin?t('Режим адміністратора','Administrator mode'):t('Ви увійшли до спільноти','Signed in to the community')),link(t('Мій обліковий запис','My account'),accountURL),button(t('Вийти','Sign out'),async()=>{try{const r=await client.auth.signOut({scope:'local'});if(r.error)throw r.error;imported.clear();parts.editor.hidden=true;await refresh('public',0);}catch{status(t('Не вдалося вийти.','Could not sign out.'),true);}}));
     }
