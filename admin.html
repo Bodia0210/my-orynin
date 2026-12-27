@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Приватний кабінет — Мій Оринін</title>
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 <script defer src="chat-config.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
-<script defer src="admin.js?v=1"></script>
+<script defer src="admin.js?v=2"></script>
 <link rel="stylesheet" href="brand-flag.css?v=1">
 </head>
 <body>
@@ -29,7 +29,7 @@
   </form>
   <button id="retry" class="secondary" hidden>Перевірити ще раз</button>
 </section>
-<section id="dashboard" hidden aria-label="Приватна статистика">
+<section id="dashboard" hidden aria-label="Приватний кабінет власника">
   <div class="page-heading"><div><p class="eyebrow">СТАТИСТИКА САЙТУ</p><h1>Відвідуваність</h1><p class="muted" id="period-label"></p></div><div class="actions"><label for="period">Період</label><select id="period"><option value="1">Сьогодні</option><option value="7" selected>7 днів</option><option value="30">30 днів</option><option value="365">365 днів</option></select><button id="refresh" class="secondary">Оновити</button></div></div>
   <p id="report-message" role="status" class="muted"></p>
   <div class="kpis">
@@ -38,6 +38,17 @@
     <article class="card kpi"><span>Переглядів на браузеро-день</span><strong id="average">—</strong><small>Середнє за вибраний період</small></article>
     <article class="card kpi"><span>Облікові записи</span><strong id="accounts">—</strong><small>Загальна кількість, незалежно від періоду</small></article>
   </div>
+  <article class="card member-manager" aria-labelledby="members-heading">
+    <div class="section-heading"><div><h2 id="members-heading">Керування користувачами</h2><p class="muted small">Тільки для власника · електронна пошта та село не відображаються іншим учасникам.</p></div><button id="member-refresh" class="secondary" type="button">Оновити список</button></div>
+    <form id="member-search" class="member-toolbar">
+      <div><label for="member-filter">Статус</label><select id="member-filter"><option value="all">Усі акаунти</option><option value="pending">Заявки на схвалення</option><option value="approved">Схвалені</option><option value="suspended">Заблоковані</option><option value="incomplete">Не створили профіль</option><option value="unconfirmed">Не підтвердили пошту</option></select></div>
+      <div><label for="member-query">Пошук за іменем або поштою</label><input id="member-query" type="search" maxlength="120" placeholder="Ім’я або електронна пошта" autocomplete="off"></div>
+      <button type="submit" class="secondary">Знайти</button>
+    </form>
+    <p class="muted small" id="member-message" role="status" aria-live="polite"></p>
+    <div id="member-list" class="member-list"></div>
+    <div id="member-pages" class="member-pagination" hidden><button type="button" id="member-prev" class="secondary">← Назад</button><span id="member-page"></span><button type="button" id="member-next" class="secondary">Далі →</button></div>
+  </article>
   <article class="card trend">
     <div class="section-heading"><h2>Динаміка відвідувань</h2><div class="legend"><span class="legend-line">Перегляди</span><span class="legend-line alt">Браузеро-дні</span></div></div>
     <div id="chart" class="chart" role="img" aria-label="Щоденна динаміка переглядів і браузеро-днів"></div>
