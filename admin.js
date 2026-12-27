@@ -13,7 +13,14 @@
   const date=d=>{const s=String(d||'');return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('.'):s};
   const ids=['browsers','views','average','accounts','approved','pending-members','pending-ideas'];
   let client,session=null,revision=0,disposed=false,authEpoch=0,loggingOut=false;
-  function clearReport(){
+  let memberEpoch=0,memberOffset=0,memberBusy=false;
+  const memberStatus={pending:'Очікує схвалення',approved:'Схвалено',suspended:'Доступ призупинено',incomplete:'Не створено профіль',unconfirmed:'Пошта не підтверджена'};
+  const memberTime=value=>{const d=new Date(value);return value&&!isNaN(d.getTime())?new Intl.DateTimeFormat('uk-UA',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Kyiv'}).format(d):'—'};
+  function clearMembers(){
+    memberEpoch++;memberBusy=false;
+    $('member-list').replaceChildren();$('member-message').textContent='';$('member-pages').hidden=true;
+  }
+  function clearReport(){clearMembers();
     $('dashboard').hidden=true;
     ids.forEach(id=>{$(id).textContent='—'});
     for(const id of ['chart','daily-rows','sections','villages','idea-list'])$(id).replaceChildren();
@@ -76,6 +83,64 @@
     else if(val(data.pending_initiatives)>ideas.children.length)ideas.append(el('li','Показано останні 20 заявок.'));
     updatePreference();
     $('gate').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;
+    loadMembers();
+  }
+  function memberMessage(message,error=false){
+    $('member-message').textContent=message;$('member-message').className='small '+(error?'member-error':'muted');
+  }
+  function memberButton(label,cls,handler){
+    const b=el('button',label,cls);b.type='button';b.addEventListener('click',handler);return b;
+  }
+  function memberRow(m){
+    const row=el('div',undefined,'member-row'),person=el('div',undefined,'member-person'),detail=el('div',undefined,'member-detail'),buttons=el('div',undefined,'member-actions');
+    person.append(el('strong',m.display_name||'Профіль ще не створено'),el('span',m.email||'Електронну пошту не вказано','muted small'));
+    person.append(el('span',memberStatus[m.status]||'Невідомий статус','member-status '+(Object.hasOwn(memberStatus,m.status)?m.status:'')));
+    const village=m.village==='outside'?'За межами громади':villages[m.village];
+    detail.append(el('span','Село: '+(village||'Не вказано')),el('span','Реєстрація: '+memberTime(m.created_at)),el('span',m.email_confirmed_at?'Пошта підтверджена':'Пошта не підтверджена'));
+    if(m.protected_account){buttons.append(el('span','Захищений адміністратор','member-note'))}
+    else if(m.status==='pending'){
+      if(m.email_confirmed_at)buttons.append(memberButton('Схвалити','',()=>moderateMember(m,'approved')));
+      buttons.append(memberButton('Відхилити','danger',()=>moderateMember(m,'suspended')));
+    }else if(m.status==='approved')buttons.append(memberButton('Заблокувати','danger',()=>moderateMember(m,'suspended')));
+    else if(m.status==='suspended'&&m.email_confirmed_at)buttons.append(memberButton('Відновити доступ','secondary',()=>moderateMember(m,'approved')));
+    row.append(person,detail,buttons);return row;
+  }
+  async function loadMembers(){
+    if(!session?.user?.id||disposed||$('dashboard').hidden)return;
+    const uid=session.user.id,ticket=++memberEpoch;
+    $('member-list').replaceChildren();$('member-pages').hidden=true;
+    memberMessage('Завантажуємо користувачів…');
+    try{
+      const {data,error}=await client.rpc('orynin_owner_members',{p_scope:$('member-filter').value,p_query:$('member-query').value.trim(),p_offset:memberOffset});
+      if(ticket!==memberEpoch||disposed||session?.user?.id!==uid||$('dashboard').hidden)return;
+      if(error){
+        if(error.code==='PGRST202'||error.code==='42883'){memberMessage('Керування користувачами ще потребує одноразової активації в Supabase.');return}
+        throw error;
+      }
+      if(!Array.isArray(data))throw Error('Invalid members');
+      if(!data.length&&memberOffset>0){memberOffset=Math.max(0,memberOffset-30);return loadMembers()}
+      const list=data.slice(0,30);
+      for(const m of list)$('member-list').append(memberRow(m));
+      memberMessage(list.length?'Час реєстрації — київський. Село повідомляє сам користувач.':'За цим фільтром немає користувачів.');
+      $('member-prev').disabled=memberOffset===0;$('member-next').disabled=data.length<=30;
+      $('member-page').textContent='Сторінка '+(Math.floor(memberOffset/30)+1);
+      $('member-pages').hidden=memberOffset===0&&data.length<=30;
+    }catch(e){if(ticket===memberEpoch&&!disposed){$('member-list').replaceChildren();memberMessage('Не вдалося отримати список. Перевір доступ або спробуй ще раз.',true)}}
+  }
+  async function moderateMember(m,status){
+    if(memberBusy||!session?.user?.id||disposed||$('dashboard').hidden||m.protected_account)return;
+    const action=status==='approved'?(m.status==='suspended'?'Відновити доступ':'Схвалити'):(m.status==='pending'?'Відхилити заявку':'Заблокувати доступ');
+    if(!window.confirm(action+' для '+(m.display_name||m.email||'цього користувача')+'?'))return;
+    const uid=session.user.id,ticket=memberEpoch;memberBusy=true;
+    $('member-list').querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{
+      const {data,error}=await client.rpc('orynin_owner_moderate_member',{p_id:m.id,p_expected:m.status,p_status:status});
+      if(ticket!==memberEpoch||disposed||session?.user?.id!==uid)return;
+      if(error||data!==status)throw error||Error('Invalid moderation result');
+      await report();
+    }catch(e){
+      if(ticket===memberEpoch&&!disposed){await loadMembers();memberMessage(e?.code==='40001'?'Статус вже змінився. Список оновлено.':'Не вдалося змінити статус. Перевір доступ або повтори спробу.',true)}
+    }finally{memberBusy=false}
   }
   function privacySignal(){return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'}
   function updatePreference(){
@@ -111,6 +176,11 @@
     catch{gate('Не вдалося вийти','Приватний звіт закрито. Спробуй ще раз завершити сеанс.');}
     finally{loggingOut=false;$('logout').disabled=false}
   });
+  $('member-search').addEventListener('submit',e=>{e.preventDefault();memberOffset=0;loadMembers()});
+  $('member-filter').addEventListener('change',()=>{memberOffset=0;loadMembers()});
+  $('member-refresh').addEventListener('click',()=>loadMembers());
+  $('member-prev').addEventListener('click',()=>{memberOffset=Math.max(0,memberOffset-30);loadMembers()});
+  $('member-next').addEventListener('click',()=>{memberOffset+=30;loadMembers()});
   $('retry').addEventListener('click',report);$('refresh').addEventListener('click',report);$('period').addEventListener('change',report);
   $('exclude').addEventListener('change',()=>{try{if(privacySignal())return;if($('exclude').checked){localStorage.setItem('orynin-analytics-disabled','1');localStorage.removeItem('orynin-analytics-daily')}else localStorage.removeItem('orynin-analytics-disabled')}catch{}updatePreference()});
   // Avoid restoring a rendered private report from the browser's back/forward cache.
