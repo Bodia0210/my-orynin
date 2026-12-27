@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Приватний кабінет — Мій Оринін</title>
+<link rel="stylesheet" href="admin.css?v=1">
+<script defer src="chat-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+<script defer src="admin.js?v=1"></script>
+</head>
+<body>
+<header><div class="shell header"><a class="brand" href="./?lang=uk#home"><span class="sun" aria-hidden="true">☀</span><span>Мій Оринін<small>Приватний кабінет</small></span></a><button id="logout" class="secondary light" hidden>Вийти</button></div></header>
+<main class="shell">
+<section id="gate" class="gate card">
+  <h1 id="gate-title">Перевіряємо доступ…</h1>
+  <p id="gate-message" class="muted" role="status">Дані завантажуються лише після авторизації власника.</p>
+  <form id="login" hidden>
+    <label for="email">Електронна пошта облікового запису сайту</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Пароль</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit" id="signin">Увійти</button>
+    <a href="chat.html?lang=uk">Забули пароль?</a>
+  </form>
+  <button id="retry" class="secondary" hidden>Перевірити ще раз</button>
+</section>
+<section id="dashboard" hidden aria-label="Приватна статистика">
+  <div class="page-heading"><div><p class="eyebrow">СТАТИСТИКА САЙТУ</p><h1>Відвідуваність</h1><p class="muted" id="period-label"></p></div><div class="actions"><label for="period">Період</label><select id="period"><option value="1">Сьогодні</option><option value="7" selected>7 днів</option><option value="30">30 днів</option><option value="365">365 днів</option></select><button id="refresh" class="secondary">Оновити</button></div></div>
+  <p id="report-message" role="status" class="muted"></p>
+  <div class="kpis">
+    <article class="card kpi"><span id="browsers-label">Браузеро-дні</span><strong id="browsers">—</strong><small>Один браузер за один день</small></article>
+    <article class="card kpi"><span>Перегляди</span><strong id="views">—</strong><small>Зареєстровані перегляди сторінок</small></article>
+    <article class="card kpi"><span>Переглядів на браузеро-день</span><strong id="average">—</strong><small>Середнє за вибраний період</small></article>
+    <article class="card kpi"><span>Облікові записи</span><strong id="accounts">—</strong><small>Загальна кількість, незалежно від періоду</small></article>
+  </div>
+  <article class="card trend">
+    <div class="section-heading"><h2>Динаміка відвідувань</h2><div class="legend"><span class="legend-line">Перегляди</span><span class="legend-line alt">Браузеро-дні</span></div></div>
+    <div id="chart" class="chart" role="img" aria-label="Щоденна динаміка переглядів і браузеро-днів"></div>
+    <details><summary>Таблиця за днями</summary><div class="table-scroll"><table><thead><tr><th>Дата</th><th>Браузери</th><th>Перегляди</th></tr></thead><tbody id="daily-rows"></tbody></table></div></details>
+    <p class="muted small">Дати — за київським часом. За кілька днів той самий браузер може рахуватися повторно; це не кількість різних людей. Боти, різні браузери та тестові переходи також можуть впливати на підрахунок.</p>
+  </article>
+  <div class="two-columns">
+    <article class="card"><h2>Популярні розділи</h2><div id="sections" class="rank"></div></article>
+    <article class="card"><h2>Сторінки 17 сіл</h2><p class="muted small">Окремий облік починається з активації цього оновлення. Перегляди сіл уже входять у розділ «Спільнота».</p><div id="villages" class="rank"></div></article>
+  </div>
+  <div class="two-columns bottom">
+    <article class="card"><h2>Спільнота та ініціативи</h2><dl class="counts"><div><dt>Схвалені учасники</dt><dd id="approved">—</dd></div><div><dt>Заявки на участь</dt><dd id="pending-members">—</dd></div><div><dt>Ініціативи на схвалення</dt><dd id="pending-ideas">—</dd></div></dl><ul id="idea-list"></ul><a class="text-link" href="./?lang=uk#projects">Перейти до модерації ініціатив →</a></article>
+    <article class="card"><h2>Мої відвідування</h2><p class="muted">Щоб твої майбутні тестові переходи не впливали на статистику, вимкни підрахунок у цьому браузері. На інших пристроях повтори налаштування окремо. Попередні перегляди залишаться.</p><label class="toggle"><input type="checkbox" id="exclude"> Не рахувати мої відвідування на цьому браузері</label><p id="exclude-status" class="muted small" role="status"></p></article>
+  </div>
+</section>
+</main>
+<footer class="shell footer">Незалежний проєкт «Мій Оринін». Аналітика доступна лише власнику.</footer>
+</body>
+</html>
