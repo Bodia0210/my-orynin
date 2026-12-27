@@ -5,6 +5,26 @@
     heading:'Community chat',intro:'Connect with residents of all 17 villages, wherever you are. Messages are stored on our shared server.',
     loading:'Connecting to the server…',login:'Sign in',signup:'Register',loginHeading:'Sign in to the community',signupHeading:'Create an account',
     authDescription:'This is a separate website account, not your GitHub or Supabase password.',email:'Email',password:'Password',
+    signupVillage:'Your village (optional)',signupVillagePrivacy:'Only you and the site owner can see your choice. This is not proof of residence.',
+    village_0:'Prefer not to say',
+    village_1:'Adamivka',
+    village_2:'Dobrovillia',
+    village_3:'Zalissia Pershe',
+    village_4:'Kadyivtsi',
+    village_5:'Kizia',
+    village_6:'Niverka',
+    village_7:'Novovolodymyrivka',
+    village_8:'Orynin',
+    village_9:'Paraivka',
+    village_10:'Pidpylippia',
+    village_11:'Podoliany',
+    village_12:'Pryvorottia',
+    village_13:'Ripyntsi',
+    village_14:'Surzha',
+    village_15:'Teklivka',
+    village_16:'Chornokozyntsi',
+    village_17:'Shustivtsi',
+    village_18:'Outside the community',
     signupHint:'At least 12 characters. Confirm your email address, then create your profile.',
     pilotAuth:'Email registration is limited during this pilot. If you do not receive a message, ask the site administrator for an invitation.',
     profileHeading:'Create your profile',profileDescription:'Your display name is visible to approved members. Your email address is not shown in the chat.',
@@ -133,6 +153,7 @@
     $('password').autocomplete=signup?'new-password':'current-password';
     $('password').minLength=signup?12:1;
     $('signup-hint').hidden=!signup;
+    $('signup-village-wrap').hidden=!signup;$('signup-village').disabled=!signup;
     $('forgot-password').hidden=signup;
     notice();
   }
@@ -268,7 +289,8 @@
     busy($('auth-submit'),true);busy($('mode-login'),true);busy($('mode-signup'),true);busy($('forgot-password'),true);notice();
     try{
       const redirect=new URL('chat.html',location.href);redirect.search='';redirect.hash='';
-      const r=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:redirect.href}}):await client.auth.signInWithPassword({email,password});
+      const choice=$('signup-village').value;
+      const r=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:redirect.href,data:choice?{orynin_village:choice}:{}}}):await client.auth.signInWithPassword({email,password});
       $('password').value='';
       if(r.error){notice(signup?'signupFailed':'authFailed',true);return;}
       if(r.data?.session){await syncSession(r.data.session);}
