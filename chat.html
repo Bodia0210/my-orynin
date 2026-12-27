@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="chat.css?v=1">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=1"></script>
-<script defer src="chat.js?v=2"></script>
+<script defer src="chat.js?v=3"></script>
 <link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="analytics.js?v=1"></script>
 <link rel="stylesheet" href="radio.css?v=1">
@@ -48,7 +48,39 @@
      <p id="signup-hint" class="hint" hidden data-t="signupHint">Мінімум 12 символів. Підтвердіть пошту, а потім створіть профіль.</p>
      <button class="btn full" id="auth-submit" type="submit" data-t="login">Вхід</button>
     </form>
+    <button type="button" id="forgot-password" class="linkbtn" data-t="forgotPassword">Забули пароль?</button>
     <p class="hint" data-t="pilotAuth">Під час тестування реєстрація електронною поштою обмежена. Якщо лист не надходить, зверніться до адміністратора сайту для запрошення.</p>
+   </div>
+   <div id="recovery-request" hidden>
+    <h2 data-t="recoveryHeading">Відновлення пароля</h2>
+    <p class="muted" data-t="recoveryDescription">Вкажіть електронну пошту свого облікового запису. Ми надішлемо посилання для встановлення нового пароля.</p>
+    <form id="recovery-request-form">
+     <label for="recovery-email" data-t="email">Електронна пошта</label>
+     <input id="recovery-email" name="email" type="email" autocomplete="email" required maxlength="254">
+     <button class="btn full" id="recovery-send" type="submit" data-t="recoverySend">Надіслати посилання</button>
+    </form>
+    <button type="button" id="recovery-back" class="linkbtn" data-t="backToLogin">← Повернутися до входу</button>
+    <p class="hint" data-t="recoveryPilot">Під час тестування поштові повідомлення мають обмеження. Якщо лист не надійшов, перевірте спам та зверніться до адміністратора.</p>
+   </div>
+   <div id="recovery-reset" hidden>
+    <h2 data-t="resetHeading">Створіть новий пароль</h2>
+    <p class="muted" id="recovery-account"></p>
+    <p class="muted" data-t="resetDescription">Виберіть новий пароль для свого наявного облікового запису. Ваш профіль і права доступу залишаться без змін.</p>
+    <form id="recovery-reset-form">
+     <label for="new-password" data-t="newPassword">Новий пароль</label>
+     <input id="new-password" name="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="72">
+     <label for="confirm-password" data-t="confirmPassword">Повторіть новий пароль</label>
+     <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="72">
+     <p class="hint" data-t="resetHint">Мінімум 12 символів. Використовуйте унікальний пароль.</p>
+     <button class="btn full" type="submit" id="recovery-save" data-t="resetSave">Змінити пароль</button>
+    </form>
+    <button type="button" class="linkbtn logout" data-t="cancelRecovery">Скасувати та вийти</button>
+   </div>
+   <div id="recovery-done" hidden>
+    <h2 data-t="resetDoneHeading">Пароль змінено</h2>
+    <p class="muted" data-t="resetDoneDescription">Ви можете продовжити користуватися сайтом або увійти з новим паролем наступного разу.</p>
+    <div class="row"><a class="btn" href="index.html#projects" data-local data-t="goToInitiatives">Перейти до ініціатив</a><button type="button" class="linkbtn" id="recovery-continue" data-t="continueChat">До чату</button></div>
+    <button type="button" class="linkbtn logout" data-t="logout">Вийти</button>
    </div>
    <div id="profile" hidden>
     <h2 data-t="profileHeading">Створіть профіль</h2>

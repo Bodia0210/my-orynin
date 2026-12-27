@@ -27,7 +27,22 @@
     sendFailed:'Could not send the message. Your text is still here. Check your connection and membership, then try again.',
     signoutFailed:'Could not sign out completely. Try again.',invalidName:'Enter a display name between 2 and 80 characters.',
     accountAs:'Signed in as',emailConfirmed:'Email confirmed. You may sign in.',authExpired:'The email confirmation link may be invalid or expired. Sign in or contact the administrator.',
-    selectError:'Unable to connect to the account service.'
+    selectError:'Unable to connect to the account service.',
+    forgotPassword:'Forgot your password?', recoveryHeading:'Recover your password',
+    recoveryDescription:'Enter the email address for your account. We will send you a link to set a new password.',
+    recoverySend:'Send recovery link', backToLogin:'← Back to sign in',
+    recoveryPilot:'Email delivery is limited during the pilot. Check your spam folder or contact the administrator if you do not receive the message.',
+    resetHeading:'Set a new password',resetDescription:'Choose a new password for your existing account. Your profile and permissions will remain unchanged.',
+    newPassword:'New password',confirmPassword:'Confirm new password',resetHint:'At least 12 characters. Use a unique password.',
+    resetSave:'Change password',cancelRecovery:'Cancel and sign out',
+    resetDoneHeading:'Password changed',resetDoneDescription:'You can continue using the site or sign in with your new password next time.',
+    goToInitiatives:'Go to initiatives',continueChat:'Continue to chat',
+    recoverySent:'If your account is eligible, a recovery link will arrive by email. Check your spam folder.',
+    recoveryFailed:'The recovery request could not be completed. Wait a little and try again, or ask the administrator.',
+    recoveryExpired:'The recovery link may be invalid or expired. Request a new recovery link.',
+    recoveryMismatch:'The two passwords do not match.',
+    recoveryTooLong:'Use a password of 12–72 bytes; long non-Latin characters take more than one byte.',
+    recoverySaveFailed:'Could not change your password. Try a different password or request a new recovery link.' 
   };
   const UK = {
     signupHeading:'Створіть обліковий запис',messagePlaceholder:'Напишіть повідомлення…',
@@ -41,7 +56,13 @@
     sendFailed:'Не вдалося надіслати повідомлення. Текст залишився у полі вводу. Перевірте з’єднання та статус учасника.',
     signoutFailed:'Не вдалося повністю вийти. Спробуйте ще раз.',invalidName:'Ім’я має містити від 2 до 80 символів.',
     accountAs:'Ви увійшли як',emailConfirmed:'Пошту підтверджено. Можна увійти.',authExpired:'Посилання підтвердження могло застаріти. Увійдіть або зверніться до адміністратора.',
-    selectError:'Не вдалося підключитися до сервісу облікових записів.'
+    selectError:'Не вдалося підключитися до сервісу облікових записів.',
+    recoverySent:'Якщо відновлення доступне для вашого акаунта, лист із посиланням надійде на електронну пошту. Перевірте також спам.',
+    recoveryFailed:'Не вдалося виконати запит на відновлення. Зачекайте трохи та спробуйте знову або зверніться до адміністратора.',
+    recoveryExpired:'Посилання для відновлення могло бути недійсним або простроченим. Запросіть нове посилання.',
+    recoveryMismatch:'Паролі не збігаються.',
+    recoveryTooLong:'Пароль має містити 12–72 байти; деякі символи займають більше одного байта.',
+    recoverySaveFailed:'Не вдалося змінити пароль. Спробуйте інший пароль або запросіть нове посилання.' 
   };
   const $ = id => document.getElementById(id);
   document.querySelectorAll('[data-t]').forEach(el => {
@@ -75,12 +96,34 @@
     });
   };
   localize();
-  const panels=['loading','auth','profile','pending','suspended','chat','unavailable'];
+  const panels=['loading','auth','recovery-request','recovery-reset','recovery-done','profile','pending','suspended','chat','unavailable'];
   let currentPanel='loading', mode='login', client, account=null, profile=null, version=0, refreshBusy=false, lastRender='', pollTimer=null;
   const show = panel => { currentPanel=panel; panels.forEach(p=>{$(p).hidden=p!==panel;}); };
   const notice = (key='',error=false) => { $('notice').textContent=key?t(key):'';$('notice').classList.toggle('error',error); };
   const busy = (button,value) => { button.disabled=value; button.setAttribute('aria-busy',String(value)); };
-  const authErrorFromUrl=new URLSearchParams(location.hash.slice(1)).has('error')||new URLSearchParams(location.search).has('error');
+  const initialFragment=new URLSearchParams(location.hash.slice(1));
+  const authErrorFromUrl=initialFragment.has('error')||new URLSearchParams(location.search).has('error');
+  const recoveryFromUrl=initialFragment.get('type')==='recovery';
+  const initialRecoveryToken=recoveryFromUrl?initialFragment.get('access_token'):null;
+  const recoveryKey='orynin-password-recovery-v1';
+  let recoveryUserId=null, recoveryComplete=false;
+  let recoveryMarker=null;
+  try{recoveryMarker=sessionStorage.getItem(recoveryKey);}catch{}
+  function clearRecovery(){
+    recoveryUserId=null;recoveryMarker=null;recoveryComplete=false;
+    try{sessionStorage.removeItem(recoveryKey);}catch{}
+  }
+  function beginRecovery(session){
+    if(!session?.user?.id){clearRecovery();show('auth');notice('recoveryExpired',true);return;}
+    if(recoveryComplete&&account?.id===session.user.id)return;
+    if(currentPanel==='recovery-reset'&&account?.id===session.user.id)return;
+    recoveryUserId=session.user.id;recoveryMarker=recoveryUserId;
+    try{sessionStorage.setItem(recoveryKey,recoveryUserId);}catch{}
+    ++version;account=session.user;clearChat();notice();
+    $('recovery-account').textContent=t('accountAs')+' '+(account.email||'');
+    $('new-password').value='';$('confirm-password').value='';
+    show('recovery-reset');
+  }
   function setMode(next){
     mode=next;const signup=next==='signup';
     $('mode-login').classList.toggle('active',!signup);$('mode-signup').classList.toggle('active',signup);
@@ -90,10 +133,54 @@
     $('password').autocomplete=signup?'new-password':'current-password';
     $('password').minLength=signup?12:1;
     $('signup-hint').hidden=!signup;
+    $('forgot-password').hidden=signup;
     notice();
   }
   $('mode-login').onclick=()=>setMode('login');
   $('mode-signup').onclick=()=>setMode('signup');
+  $('forgot-password').onclick=()=>{
+    $('recovery-email').value=$('email').value.trim();$('password').value='';
+    notice();show('recovery-request');$('recovery-email').focus();
+  };
+  $('recovery-back').onclick=()=>{
+    $('email').value=$('recovery-email').value.trim();setMode('login');show('auth');
+  };
+  $('recovery-request-form').addEventListener('submit',async ev=>{
+    ev.preventDefault();if(!client||currentPanel!=='recovery-request')return;
+    const email=$('recovery-email').value.trim();
+    busy($('recovery-send'),true);busy($('recovery-back'),true);notice();
+    try{
+      const redirect=new URL('chat.html',location.href);redirect.search='';redirect.hash='';
+      const r=await client.auth.resetPasswordForEmail(email,{redirectTo:redirect.href});
+      // Do not reveal whether a specific email address has an account.
+      if(r.error){notice('recoveryFailed',true);return;}
+      notice('recoverySent');
+    }catch{notice('recoveryFailed',true);}
+    finally{busy($('recovery-send'),false);busy($('recovery-back'),false);}
+  });
+  $('recovery-reset-form').addEventListener('submit',async ev=>{
+    ev.preventDefault();if(!client||currentPanel!=='recovery-reset'||!recoveryUserId)return;
+    const pw=$('new-password').value, confirm=$('confirm-password').value;
+    if(pw.length<12){notice('passwordLength',true);return;}
+    if(new TextEncoder().encode(pw).length>72){notice('recoveryTooLong',true);return;}
+    if(pw!==confirm){notice('recoveryMismatch',true);return;}
+    busy($('recovery-save'),true);notice();
+    const expected=recoveryUserId;
+    try{
+      const user=await client.auth.getUser();
+      if(user.error||user.data?.user?.id!==expected||recoveryUserId!==expected){
+        clearRecovery();await syncSession(null,true);notice('recoveryExpired',true);return;
+      }
+      const r=await client.auth.updateUser({password:pw});
+      if(r.error){notice('recoverySaveFailed',true);return;}
+      clearRecovery();recoveryComplete=true;
+      account=r.data?.user||account;notice();show('recovery-done');
+    }catch{notice('recoverySaveFailed',true);}
+    finally{$('new-password').value='';$('confirm-password').value='';busy($('recovery-save'),false);}
+  });
+  $('recovery-continue').onclick=async()=>{
+    recoveryComplete=false;const r=await client.auth.getSession();await syncSession(r.data?.session||null,true);
+  };
   $('retry').onclick=()=>location.reload();
   function clearChat(){
     profile=null;lastRender='';$('messages').replaceChildren();$('message-status').textContent='';
@@ -106,6 +193,10 @@
   }
   async function syncSession(session,force=false){
     const next=session?.user||null;
+    if(!next)clearRecovery();
+    if(next&&recoveryComplete&&account?.id===next.id&&!force)return;
+    if(next&&(recoveryUserId===next.id||recoveryMarker===next.id)){beginRecovery(session);return;}
+    if(next&&(recoveryUserId||recoveryMarker)&&recoveryUserId!==next.id)clearRecovery();
     if(!force && next?.id===account?.id && currentPanel!=='loading' && currentPanel!=='unavailable')return;
     const v=++version;account=next;clearChat();notice();
     if(!next){show('auth');return;}
@@ -174,7 +265,7 @@
     ev.preventDefault();if(!client)return;
     const email=$('email').value.trim(), password=$('password').value, signup=mode==='signup';
     if(signup && password.length<12){notice('passwordLength',true);return;}
-    busy($('auth-submit'),true);busy($('mode-login'),true);busy($('mode-signup'),true);notice();
+    busy($('auth-submit'),true);busy($('mode-login'),true);busy($('mode-signup'),true);busy($('forgot-password'),true);notice();
     try{
       const redirect=new URL('chat.html',location.href);redirect.search='';redirect.hash='';
       const r=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:redirect.href}}):await client.auth.signInWithPassword({email,password});
@@ -184,7 +275,7 @@
       else if(signup){setMode('login');notice('confirmEmail');}
       else notice('authFailed',true);
     }catch{notice(signup?'signupFailed':'selectError',true);}
-    finally{$('password').value='';busy($('auth-submit'),false);busy($('mode-login'),false);busy($('mode-signup'),false);}
+    finally{$('password').value='';busy($('auth-submit'),false);busy($('mode-login'),false);busy($('mode-signup'),false);busy($('forgot-password'),false);}
   });
   $('profile-form').addEventListener('submit',async ev=>{
     ev.preventDefault();const name=$('display-name').value.trim();
@@ -234,14 +325,28 @@
       const c=window.ORYNIN_CHAT_CONFIG;
       if(!window.supabase?.createClient||!c||!c.publishableKey.startsWith('sb_publishable_'))throw Error('configuration');
       client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-      const r=await client.auth.getSession();
-      if(r.error && !authErrorFromUrl)throw Error('session');
-      await syncSession(r.data?.session||null,true);
-      if(authErrorFromUrl && !account)notice('authExpired',true);
       client.auth.onAuthStateChange((event,session)=>{
+        if(event==='PASSWORD_RECOVERY' && session?.user?.id){
+          recoveryUserId=session.user.id;
+          setTimeout(()=>beginRecovery(session),0);return;
+        }
         if(event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION')return;
         setTimeout(()=>syncSession(session),0);
       });
+      const r=await client.auth.getSession();
+      const session=r.data?.session||null;
+      if(r.error&&!authErrorFromUrl&&!recoveryFromUrl)throw Error('session');
+      // On implicit callbacks the SDK may consume the fragment before our
+      // getSession returns. Match the actual callback token or SDK recovery event.
+      if(session?.user?.id&&(recoveryUserId===session.user.id||recoveryMarker===session.user.id||
+         (!authErrorFromUrl&&initialRecoveryToken&&session.access_token===initialRecoveryToken))){
+        beginRecovery(session);return;
+      }
+      if(recoveryFromUrl&&!authErrorFromUrl&&!session){
+        await syncSession(null,true);notice('recoveryExpired',true);return;
+      }
+      await syncSession(session,true);
+      if(authErrorFromUrl&&!account)notice('authExpired',true);
     }catch{show('unavailable');notice('selectError',true);}
   }
   initialize();
