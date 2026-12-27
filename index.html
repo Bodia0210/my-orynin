@@ -56,44 +56,53 @@ html[lang="uk"] [data-en-only]{display:none!important}
 
 .family-feature{display:grid;grid-template-columns:minmax(110px,155px) 1fr minmax(70px,104px);gap:24px;align-items:center;text-decoration:none;color:var(--ink);padding:20px}.family-feature:hover{border-color:var(--gold)}.family-portrait{width:100%;aspect-ratio:3/4;object-fit:contain;background:#e5d8c4;border-radius:8px}.family-coat{width:100%;max-height:150px;object-fit:contain}.family-content h3{font:700 clamp(22px,3vw,30px) Georgia,serif;margin:7px 0 8px}.family-content p{margin:0 0 10px}.family-link{font-weight:700;color:var(--green2)}.family-map-link{margin-top:10px;white-space:normal}.family-feature .eyebrow{margin:0}@media(max-width:600px){.family-feature{grid-template-columns:90px 1fr;gap:14px;padding:14px}.family-coat{display:none}.family-content h3{font-size:23px}.family-content p{font-size:14px}.family-link{font-size:14px}}.battle-feature{grid-template-columns:minmax(110px,155px) 1fr}.battle-feature .family-portrait{object-position:center 30%}@media(max-width:600px){.battle-feature{grid-template-columns:84px 1fr;gap:14px}.battle-feature .family-portrait{max-width:84px}}
 
-/* Local time and current weather in the main navigation */
-.header-local{display:flex;align-items:center;gap:10px;flex:none;color:#f2f5e9;font-variant-numeric:tabular-nums;white-space:nowrap}
-.header-clock{display:flex;align-items:center;gap:7px;line-height:1.15}
-.header-clock-label{font-size:10px;color:#c6d8c9;display:block;margin-bottom:2px}
-.header-clock time{font-size:17px;font-weight:730;letter-spacing:.02em;display:block}
-.header-weather{display:flex;align-items:center;gap:5px;background:#ffffff0e;color:#f7f7ed;border:1px solid #ffffff35;border-radius:7px;padding:6px 8px;font-family:inherit;font-size:13px;font-weight:650;line-height:1.2;cursor:pointer;min-height:35px}
+/* Compact local conditions bar. The village name is always visible. */
+.header-utility{border-top:1px solid #ffffff19;background:#112e26}
+.header-local{display:flex;align-items:center;justify-content:flex-end;gap:15px;min-height:47px;padding-top:5px;padding-bottom:5px;color:#f2f5e9;font-variant-numeric:tabular-nums}
+.header-clock{display:flex;align-items:center;gap:10px;line-height:1.15;min-width:0}
+.header-clock-label{font-size:12px;color:#d8e5d7;font-weight:650;overflow-wrap:anywhere}
+.header-clock time{font-size:17px;font-weight:730;letter-spacing:.02em;white-space:nowrap}
+.header-weather{display:flex;align-items:center;gap:5px;background:#ffffff0e;color:#f7f7ed;border:1px solid #ffffff35;border-radius:7px;padding:5px 8px;font-family:inherit;font-size:13px;font-weight:650;line-height:1.2;cursor:pointer;min-height:32px;white-space:nowrap;flex:none}
 .header-weather:hover{background:#ffffff20}
 .header-weather:focus-visible{outline:2px solid #e3b468;outline-offset:2px}
-.header-weather-icon{font-size:18px;line-height:1}
+.header-weather-icon{font-size:17px;line-height:1}
 .header-weather-arrow{font-size:12px;color:#c1d6c5}
+.header-solar{display:grid;grid-template-columns:repeat(3,auto);gap:16px;align-items:center;border-left:1px solid #ffffff26;padding-left:15px}
+.solar-item{display:flex;gap:7px;align-items:center;min-width:0;white-space:nowrap}
+.solar-icon{color:#e5bb76;font-size:17px;line-height:1}
+.solar-label{display:block;color:#bdcfbe;font-size:10px;line-height:1.2}
+.solar-item time,.solar-value{display:block;font-size:13px;line-height:1.3;font-weight:700;color:#faf6e9}
 .topbar .nav{gap:12px}
 .topbar .navlinks{gap:3px}
 .topbar .navlinks a{font-size:12px;padding:10px 7px}
-#local-weather{scroll-margin-top:130px}
+#local-weather{scroll-margin-top:150px}
 .footer-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}
 .footer-links a{text-decoration:underline;text-underline-offset:3px}
 .seo-fallback{padding:36px 0}.seo-fallback p{max-width:780px;margin:16px 0}
-@media (max-width:1100px){
-  .topbar .nav{min-height:65px;flex-wrap:wrap;gap:9px}
+@media(max-width:1100px){
+  .topbar .nav{min-height:61px;flex-wrap:wrap;gap:9px}
   .community-expanded .topbar .nav .brand{order:0}
-  .community-expanded .topbar .nav .header-local{order:1;margin-left:auto}
-  .community-expanded .topbar .nav .lang-switch{order:2;margin-left:0}
-  .community-expanded .topbar .nav .navbutton{order:3;display:block}
-  .community-expanded .topbar .nav .navlinks{order:4;display:none;width:100%;padding:5px 0 13px;flex-wrap:wrap}
+  .community-expanded .topbar .nav .lang-switch{order:1;margin-left:auto}
+  .community-expanded .topbar .nav .navbutton{order:2;display:block}
+  .community-expanded .topbar .nav .navlinks{order:3;display:none;width:100%;padding:5px 0 13px;flex-wrap:wrap}
   .topbar .nav .navlinks.open{display:flex}
   .topbar .navlinks a{font-size:14px;padding:8px 10px}
 }
-@media(max-width:570px){
-  .topbar .nav{gap:5px 8px;padding-top:8px;padding-bottom:6px}
-  .community-expanded .topbar .nav .lang-switch{order:1;margin-left:auto}
-  .community-expanded .topbar .nav .navbutton{order:2}
-  .community-expanded .topbar .nav .header-local{order:3;flex:0 0 100%;justify-content:flex-end;margin:0;border-top:1px solid #ffffff19;padding-top:5px}
-  .header-clock{gap:8px}.header-clock-label{display:inline;margin:0;font-size:11px}
-  .header-clock time{display:inline;font-size:15px}
-  .header-weather{min-height:28px;padding:3px 7px}
+@media(max-width:680px){
+  .topbar .nav{min-height:54px;gap:5px 8px;padding-top:7px;padding-bottom:6px}
+  .header-local{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding-top:6px;padding-bottom:7px}
+  .header-clock{justify-content:flex-start;gap:8px}
+  .header-clock-label{font-size:12px}
+  .header-clock time{font-size:15px}
+  .header-weather{min-height:27px;padding:3px 7px}
   .header-weather-icon{font-size:16px}
-  .community-expanded .topbar .nav .navlinks{order:4}
+  .header-solar{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-left:0;border-top:1px solid #ffffff17;padding:6px 0 0}
+  .solar-item{gap:5px;justify-content:center}
+  .solar-label{font-size:10px}
+  .solar-icon{font-size:15px}
+  #local-weather{scroll-margin-top:160px}
 }
+@media(max-width:340px){.solar-icon{display:none}.header-clock-label{font-size:11px}.solar-item time,.solar-value{font-size:12px}}
 </style><link rel="stylesheet" href="analytics.css?v=1">
 <link rel="stylesheet" href="initiatives.css?v=2">
 <script defer src="chat-config.js?v=1"></script>
@@ -105,7 +114,7 @@ html[lang="uk"] [data-en-only]{display:none!important}
 <link rel="stylesheet" href="community-map.css?v=1">
 </head>
 <body class="community-expanded">
-<header class="topbar"><div class="wrap nav"><a href="#home" class="brand"><span class="brandmark" aria-hidden="true">❧</span><span><b>Мій Оринін</b><small>ПОДІЛЛЯ · УКРАЇНА</small></span></a><button class="navbutton" id="menuBtn" aria-label="Відкрити меню" aria-expanded="false">☰</button><nav class="navlinks" id="nav" aria-label="Навігація"><a href="#home">Головна</a><a href="#villages">Наші села</a><a href="#history">Історія</a><a href="#community">Спільнота</a><a href="#market">Ринок</a><a href="#education">Освіта</a><a href="#projects">Ініціативи</a><a href="#events">Події</a></nav><div class="header-local" data-no-translate><div class="header-clock"><span id="header-clock-label" class="header-clock-label">Оринін</span><time id="header-clock" aria-label="Поточний час в Ориніні">--:--</time></div><button id="header-weather-link" class="header-weather" type="button" title="Прогноз погоди в Ориніні" aria-label="Прогноз погоди в Ориніні"><span id="header-weather-icon" class="header-weather-icon" aria-hidden="true">—</span><span id="header-weather-temp">—</span><span class="header-weather-arrow" aria-hidden="true">⌄</span></button></div><div class="lang-switch" role="group" aria-label="Мова сайту"><button type="button" data-language="uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></div></header>
+<header class="topbar"><div class="wrap nav"><a href="#home" class="brand"><span class="brandmark" aria-hidden="true">❧</span><span><b>Мій Оринін</b><small>ПОДІЛЛЯ · УКРАЇНА</small></span></a><button class="navbutton" id="menuBtn" aria-label="Відкрити меню" aria-expanded="false">☰</button><nav class="navlinks" id="nav" aria-label="Навігація"><a href="#home">Головна</a><a href="#villages">Наші села</a><a href="#history">Історія</a><a href="#community">Спільнота</a><a href="#market">Ринок</a><a href="#education">Освіта</a><a href="#projects">Ініціативи</a><a href="#events">Події</a></nav><div class="lang-switch" role="group" aria-label="Мова сайту"><button type="button" data-language="uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></div><div class="header-utility"><div class="wrap header-local" data-no-translate aria-label="Місцевий час, погода та сонце"><div class="header-clock"><span id="header-clock-label" class="header-clock-label">Оринін</span><time id="header-clock" aria-label="Поточний час в Ориніні">--:--</time></div><button id="header-weather-link" class="header-weather" type="button" title="Прогноз погоди в Ориніні" aria-label="Прогноз погоди в Ориніні"><span id="header-weather-icon" class="header-weather-icon" aria-hidden="true">—</span><span id="header-weather-temp">—</span><span class="header-weather-arrow" aria-hidden="true">⌄</span></button><div class="header-solar" id="header-solar" role="group" aria-label="Сонце сьогодні"><div class="solar-item"><span class="solar-icon" aria-hidden="true">↗</span><div><span id="header-sunrise-label" class="solar-label">Схід сонця</span><time id="header-sunrise">—</time></div></div><div class="solar-item"><span class="solar-icon" aria-hidden="true">↘</span><div><span id="header-sunset-label" class="solar-label">Захід сонця</span><time id="header-sunset">—</time></div></div><div class="solar-item"><span class="solar-icon" aria-hidden="true">☀</span><div><span id="header-daylight-label" class="solar-label">Тривалість дня</span><span id="header-daylight" class="solar-value">—</span></div></div></div></div></div></header>
 <div class="demo"><strong style="display:block;font-size:13px">Незалежна громадська ініціатива — не офіційний сайт Оринінської громади.</strong><span>Тестова версія · спільний чат та ініціативи · ринок, тематичні дописи й події — локальне демо</span></div>
 <main id="main"><div class="wrap seo-fallback"><h1>Мій Оринін — 17 сіл, одна громада</h1><p>Незалежна громадська ініціатива для жителів Ориніна та всіх сіл Оринінської територіальної громади Кам’янець-Подільського району Хмельницької області. Досліджуємо історію краю, зберігаємо місцеву спадщину та підтримуємо розвиток, взаємодопомогу й цифровізацію громади.</p><div class="actions"><a class="btn" href="orynin-1618.html">Оринін 1618: історичне дослідження</a><a class="btn secondary" href="sadowski.html">Родина Садовських</a><a class="btn secondary" href="library.html">Історична бібліотека</a></div><noscript><p>Для інтерактивної мапи, прогнозу погоди та спільноти увімкніть JavaScript. Історичні статті доступні за посиланнями вище.</p></noscript></div></main>
 <footer class="footer"><div class="wrap footer-grid"><div><strong>Мій Оринін</strong><br><small>Незалежна громадська ініціатива · Не офіційний сайт громади</small></div><nav class="footer-links" data-no-translate aria-label="Історичні матеріали"><a id="footer-battle" href="orynin-1618.html">Оринін 1618</a><a id="footer-family" href="sadowski.html">Родина Садовських</a><a id="footer-library" href="library.html">Бібліотека</a></nav></div></footer>
@@ -134,15 +143,28 @@ function heading(t,desc,action=''){return '<div class="page-head"><div><h1>'+t+'
 function button(text,event,extra=''){return '<button class="btn '+extra+'" data-action="'+event+'">'+text+'</button>'}
 
 /* Weather uses fixed village coordinates, never the visitor's location. */
-const weatherCache={data:null,at:0,promise:null};
+const weatherCache=new Map();
+// Use the same verified settlement centres as the community map, not visitor geolocation.
+const fallbackOrynin={id:'orynin',uk:'Оринін',en:'Orynin',lat:48.7600952,lon:26.3885598};
+const communityPlaces=window.OryninCommunityGeo?.villages||[fallbackOrynin];
+const defaultWeatherPlace=communityPlaces.find(v=>v.id==='orynin')||fallbackOrynin;
+function selectedWeatherPlace(){
+  const id=location.hash.match(/^#villages\/([^/]+)$/)?.[1];
+  return communityPlaces.find(v=>v.id===id)||defaultWeatherPlace;
+}
+function placeName(place){return window.OryninI18n?.lang==='en'?place.en:place.uk}
+function weatherPlaceLabel(place){
+  return (window.OryninI18n?.lang==='en'?'Weather · ':'Погода · ')+placeName(place);
+}
+let activeWeatherPlace=null;
 const weatherWords=()=>window.OryninI18n?.lang==='en'?{
   title:'Weather in Orynin',detail:'The Weather Network ↗',loading:'Loading local forecast…',error:'The forecast is temporarily unavailable.',retry:'Try again',today:'Today',feels:'Feels like',wind:'Wind',windUnit:'km/h',rain:'Precipitation probability',time:'Forecast model updated',local:'Kyiv time',source:'Weather data by Open-Meteo',license:'CC BY 4.0',forecast:'7-day forecast',current:'Current conditions',unknown:'Unknown',codes:['Clear','Mostly clear','Partly cloudy','Overcast','Fog','Drizzle','Freezing drizzle','Rain','Freezing rain','Snow','Rain showers','Snow showers','Thunderstorms']
 }:{
   title:'Погода в Ориніні',detail:'The Weather Network ↗',loading:'Завантажуємо прогноз погоди…',error:'Прогноз тимчасово недоступний.',retry:'Спробувати ще раз',today:'Сьогодні',feels:'Відчувається як',wind:'Вітер',windUnit:'км/год',rain:'Імовірність опадів',time:'Оновлення моделі прогнозу',local:'за київським часом',source:'Дані погоди від Open-Meteo',license:'CC BY 4.0',forecast:'Прогноз на 7 днів',current:'Погода зараз',unknown:'Невідомо',codes:['Ясно','Переважно ясно','Мінлива хмарність','Хмарно','Туман','Мряка','Крижана мряка','Дощ','Крижаний дощ','Сніг','Зливи','Снігові зливи','Грози']
 };
-function weatherMark(){
+function weatherMark(place=selectedWeatherPlace()){
   const w=weatherWords();
-  return '<section id="local-weather" class="weather-panel" data-no-translate aria-labelledby="weather-title"><div class="weather-head"><h2 id="weather-title">'+w.title+'</h2><a class="btn secondary small weather-link" href="https://www.theweathernetwork.com/en/city/ua/khmelnytska/orynyn/current" target="_blank" rel="noopener noreferrer">'+w.detail+'</a></div><div id="weather-status" class="weather-status" role="status">'+w.loading+'</div><div id="weather-grid" class="weather-grid" hidden><div class="weather-current" aria-label="'+w.current+'"><div class="weather-label" id="weather-current-label"></div><div class="weather-temperature"><span class="weather-symbol" id="weather-icon" aria-hidden="true"></span><strong id="weather-temp"></strong></div><div class="weather-meta" id="weather-current-meta"></div></div><div class="weather-days" id="weather-days" aria-label="'+w.forecast+'"></div></div><div class="weather-footer"><span id="weather-time"></span><span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">'+w.source+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">'+w.license+'</a></span></div></section>';
+  return '<section id="local-weather" class="weather-panel" data-place="'+e(place.id)+'" data-no-translate aria-labelledby="weather-title"><div class="weather-head"><h2 id="weather-title">'+e(weatherPlaceLabel(place))+'</h2>'+(place.id==='orynin'?'<a class="btn secondary small weather-link" href="https://www.theweathernetwork.com/en/city/ua/khmelnytska/orynyn/current" target="_blank" rel="noopener noreferrer">'+w.detail+'</a>':'')+'</div><div id="weather-status" class="weather-status" role="status">'+w.loading+'</div><div id="weather-grid" class="weather-grid" hidden><div class="weather-current" aria-label="'+w.current+'"><div class="weather-label" id="weather-current-label"></div><div class="weather-temperature"><span class="weather-symbol" id="weather-icon" aria-hidden="true"></span><strong id="weather-temp"></strong></div><div class="weather-meta" id="weather-current-meta"></div></div><div class="weather-days" id="weather-days" aria-label="'+w.forecast+'"></div></div><div class="weather-footer"><span id="weather-time"></span><span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">'+w.source+'</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">'+w.license+'</a> · <a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html" target="_blank" rel="noopener noreferrer">'+(window.OryninI18n?.lang==='en'?'Sunrise calculation method':'Метод розрахунку сонця')+'</a></span></div></section>';
 }
 const weatherGroups=[[0],[1],[2],[3],[45,48],[51,53,55],[56,57],[61,63,65],[66,67],[71,73,75,77],[80,81,82],[85,86],[95,96,99]];
 const weatherSymbols=['☀️','🌤️','⛅','☁️','🌫️','🌦️','🌧️','🌧️','🌧️','❄️','🌦️','🌨️','⛈️'];
@@ -153,18 +175,20 @@ function weatherCondition(code,w,isDay=true){
 }
 function weatherNumber(n){return typeof n==='number'&&Number.isFinite(n)}
 function weatherTemp(n){if(!weatherNumber(n))return '—';const x=Math.round(n);return (x>0?'+':'')+String(x)+'°'}
-function weatherFetch(){
-  if(weatherCache.data&&Date.now()-weatherCache.at<15*60*1000)return Promise.resolve(weatherCache.data);
-  if(weatherCache.promise)return weatherCache.promise;
+function weatherFetch(place){
+  let cache=weatherCache.get(place.id);
+  if(!cache){cache={data:null,at:0,promise:null};weatherCache.set(place.id,cache);}
+  if(cache.data&&Date.now()-cache.at<15*60*1000)return Promise.resolve(cache.data);
+  if(cache.promise)return cache.promise;
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
-  const params=new URLSearchParams({latitude:'48.759',longitude:'26.403',current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'Europe/Kyiv',forecast_days:'7',temperature_unit:'celsius',wind_speed_unit:'kmh'});
-  weatherCache.promise=fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  const params=new URLSearchParams({latitude:String(place.lat),longitude:String(place.lon),current:'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone:'Europe/Kyiv',forecast_days:'7',temperature_unit:'celsius',wind_speed_unit:'kmh'});
+  cache.promise=fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
     .then(r=>{if(!r.ok)throw Error('Weather HTTP '+r.status);return r.json()})
     .then(d=>{
       if(!d.current||!weatherNumber(d.current.temperature_2m)||!Array.isArray(d.daily?.time)||d.daily.time.length!==7||!['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max'].every(k=>Array.isArray(d.daily[k])&&d.daily[k].length===7))throw Error('Invalid forecast data');
-      weatherCache.data=d;weatherCache.at=Date.now();return d;
-    }).finally(()=>{clearTimeout(timeout);weatherCache.promise=null});
-  return weatherCache.promise;
+      cache.data=d;cache.at=Date.now();return d;
+    }).finally(()=>{clearTimeout(timeout);cache.promise=null});
+  return cache.promise;
 }
 function weatherDisplay(root,d){
   const w=weatherWords(), cur=d.current, day=d.daily;
@@ -192,27 +216,71 @@ function weatherDisplay(root,d){
   el('weather-time').textContent=t?w.time+': '+t[1]+' '+t[2]+' · '+w.local:'';
   el('weather-grid').hidden=false;el('weather-status').hidden=true;
 }
-function mountWeather(){
-  const root=document.getElementById('local-weather');if(!root)return;
-  const w=weatherWords(), status=root.querySelector('#weather-status');
-  if(!root.querySelector('#weather-grid').hidden) return;
-  status.hidden=false;status.textContent=w.loading;
-  weatherFetch().then(d=>{if(root.isConnected)weatherDisplay(root,d)}).catch(()=>{
-    if(!root.isConnected)return;
-    status.textContent=w.error;
-    const retry=document.createElement('button');retry.type='button';retry.className='btn secondary small';retry.textContent=w.retry;retry.addEventListener('click',mountWeather,{once:true});status.append(retry);
-  });
-}
-
-
 // The clock is the present instant formatted in Ukraine, not the weather model's timestamp.
 const localClockFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const localHeaderEnglish=window.OryninI18n?.lang==='en';
 let pendingWeatherScroll=false, serverClockOffset=null, clockSyncPending=false, lastClockSync=-Infinity;
+const kyivCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'});
+let lastSolarKey='';
+function localClockNow(){return serverClockOffset===null?new Date():new Date(serverClockOffset+performance.now());}
+function kyivDayParts(now){
+  const p=Object.fromEntries(kyivCalendar.formatToParts(now).map(x=>[x.type,x.value]));
+  return {year:Number(p.year),month:Number(p.month),day:Number(p.day),key:p.year+'-'+p.month+'-'+p.day};
+}
+// Astronomical approximation (Meeus/NOAA), apparent horizon zenith 90.833°.
+// Solve sunrise and sunset separately in UTC; no visitor location or weather feed is needed.
+function solarForDay(day,lat,lon){
+  const midnight=Date.UTC(day.year,day.month-1,day.day);
+  const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+  function solarTerms(utcMinutes){
+    const jd=midnight/86400000+2440587.5+utcMinutes/1440, t=(jd-2451545)/36525;
+    const L=((280.46646+t*(36000.76983+0.0003032*t))%360+360)%360;
+    const M=357.52911+t*(35999.05029-0.0001537*t), eccentricity=0.016708634-t*(0.000042037+0.0000001267*t);
+    const center=Math.sin(rad(M))*(1.914602-t*(0.004817+0.000014*t))+Math.sin(rad(2*M))*(0.019993-0.000101*t)+Math.sin(rad(3*M))*0.000289;
+    const omega=125.04-1934.136*t, lambda=L+center-0.00569-0.00478*Math.sin(rad(omega));
+    const obliq=23+(26+(21.448-t*(46.815+t*(0.00059-t*0.001813)))/60)/60+0.00256*Math.cos(rad(omega));
+    const decl=Math.asin(Math.sin(rad(obliq))*Math.sin(rad(lambda))), y=Math.tan(rad(obliq)/2)**2;
+    const eq=4*deg(y*Math.sin(2*rad(L))-2*eccentricity*Math.sin(rad(M))+4*eccentricity*y*Math.sin(rad(M))*Math.cos(2*rad(L))-0.5*y*y*Math.sin(4*rad(L))-1.25*eccentricity**2*Math.sin(2*rad(M)));
+    return {decl,eq};
+  }
+  function event(rise){
+    let minutes=720-4*lon;
+    for(let i=0;i<3;i++){
+      const {decl,eq}=solarTerms(minutes);
+      const cosHour=(Math.cos(rad(90.833))-Math.sin(rad(lat))*Math.sin(decl))/(Math.cos(rad(lat))*Math.cos(decl));
+      if(cosHour>1||cosHour< -1)return null;
+      const hour=deg(Math.acos(cosHour));
+      minutes=720-4*(lon+(rise?hour:-hour))-eq;
+    }
+    return new Date(midnight+minutes*60000);
+  }
+  return {rise:event(true),set:event(false)};
+}
+function updateSolarHeader(now=localClockNow()){
+  const place=activeWeatherPlace||selectedWeatherPlace(), day=kyivDayParts(now), key=place.id+'/'+day.key;
+  if(key===lastSolarKey)return;
+  lastSolarKey=key;
+  const solar=solarForDay(day,place.lat,place.lon), sunrise=$('#header-sunrise'),sunset=$('#header-sunset'),length=$('#header-daylight');
+  function show(el,date){
+    if(!date||!Number.isFinite(date.getTime())){el.textContent='—';el.removeAttribute('datetime');return;}
+    // Display rounded minutes, preserving the timezone and DST of the event.
+    const rounded=new Date(Math.round(date.getTime()/60000)*60000);
+    el.textContent=localClockFormatter.format(rounded);el.dateTime=date.toISOString();
+  }
+  show(sunrise,solar.rise);show(sunset,solar.set);
+  if(solar.rise&&solar.set){
+    const minutes=Math.round(solar.set.getTime()/60000)-Math.round(solar.rise.getTime()/60000), h=Math.floor(minutes/60), m=minutes%60;
+    length.textContent=localHeaderEnglish?h+'h '+String(m).padStart(2,'0')+'m':h+' год '+String(m).padStart(2,'0')+' хв';
+  }else length.textContent='—';
+  const title=placeName(place)+' · '+day.key+' · '+(localHeaderEnglish?'Calculated for the village centre; terrain and atmospheric conditions can change the observed times.':'Розраховано для центру села; рельєф і стан атмосфери можуть змінити фактичний час.');
+  $('#header-solar').title=title;
+  $('#header-solar').setAttribute('aria-label',(localHeaderEnglish?'Sun today · ':'Сонце сьогодні · ')+placeName(place)+' · '+day.key);
+}
 function updateLocalClock(){
-  const now=serverClockOffset===null?new Date():new Date(serverClockOffset+performance.now());
+  const now=localClockNow();
   const clock=$('#header-clock'), value=localClockFormatter.format(now);
   if(clock.textContent!==value){clock.textContent=value;clock.dateTime=now.toISOString();}
+  updateSolarHeader(now);
 }
 // A fresh same-origin HTTP Date header can correct an inaccurate device clock.
 // Fall back to the device clock if the server does not provide a reliable response.
@@ -231,10 +299,10 @@ async function syncLocalClock(){
     }
   }catch{}finally{clearTimeout(timeout);clockSyncPending=false;}
 }
-function setHeaderWeather(d){
+function setHeaderWeather(d,place,loading=false){
   const button=$('#header-weather-link'), temp=$('#header-weather-temp'), icon=$('#header-weather-icon');
-  const label=localHeaderEnglish?'Weather in Orynin':'Погода в Ориніні';
-  if(!d){temp.textContent='—';icon.textContent='—';button.title=label+' · '+(localHeaderEnglish?'Temporarily unavailable':'Тимчасово недоступна');}
+  const label=weatherPlaceLabel(place);
+  if(!d){temp.textContent='—';icon.textContent='—';button.title=label+' · '+(loading?weatherWords().loading:(localHeaderEnglish?'Temporarily unavailable':'Тимчасово недоступна'));}
   else{
     const cur=d.current, condition=weatherCondition(cur.weather_code,weatherWords(),cur.is_day!==0), degrees=weatherTemp(cur.temperature_2m)+'C';
     temp.textContent=degrees;icon.textContent=condition.symbol;
@@ -242,22 +310,45 @@ function setHeaderWeather(d){
   }
   button.setAttribute('aria-label',button.title);
 }
-function refreshLocalWeather(){
-  return weatherFetch().then(d=>{
-    setHeaderWeather(d);
+function refreshLocalWeather(place=activeWeatherPlace||selectedWeatherPlace()){
+  if(activeWeatherPlace?.id!==place.id)return Promise.resolve();
+  return weatherFetch(place).then(d=>{
+    // A response for an earlier village must never overwrite the present selection.
+    if(activeWeatherPlace?.id!==place.id)return;
+    setHeaderWeather(d,place);
     const root=$('#local-weather');
-    if(root&&!root.querySelector('#weather-grid').hidden)weatherDisplay(root,d);
-  }).catch(()=>setHeaderWeather(null));
+    if(root?.dataset.place===place.id)weatherDisplay(root,d);
+  }).catch(()=>{
+    if(activeWeatherPlace?.id!==place.id)return;
+    setHeaderWeather(null,place);
+    const root=$('#local-weather');
+    if(root?.dataset.place!==place.id)return;
+    const status=root.querySelector('#weather-status'),w=weatherWords();
+    root.querySelector('#weather-grid').hidden=true;status.hidden=false;status.textContent=w.error;
+    const retry=document.createElement('button');retry.type='button';retry.className='btn secondary small';retry.textContent=w.retry;
+    retry.addEventListener('click',()=>{status.textContent=w.loading;refreshLocalWeather(place);},{once:true});status.append(retry);
+  });
+}
+function activateLocalPlace(place){
+  const changed=activeWeatherPlace?.id!==place.id;activeWeatherPlace=place;
+  $('#header-clock-label').textContent=placeName(place);
+  $('#header-clock').setAttribute('aria-label',(localHeaderEnglish?'Current local time · ':'Поточний місцевий час · ')+placeName(place));
+  if(changed){lastSolarKey='';setHeaderWeather(null,place,true);}
+  updateLocalClock();
+  refreshLocalWeather(place);
 }
 function scrollToWeather(){document.getElementById('local-weather')?.scrollIntoView({block:'start',behavior:'smooth'});}
 function initializeLocalHeader(){
-  $('#header-clock-label').textContent=localHeaderEnglish?'Orynin':'Оринін';
-  $('#header-clock').setAttribute('aria-label',localHeaderEnglish?'Current local time in Orynin':'Поточний час в Ориніні');
+  if(localHeaderEnglish){
+    $('.header-local').setAttribute('aria-label','Local time, weather and sun');
+    $('#header-sunrise-label').textContent='Sunrise';
+    $('#header-sunset-label').textContent='Sunset';
+    $('#header-daylight-label').textContent='Daylight';
+  }
   const button=$('#header-weather-link');
-  button.title=localHeaderEnglish?'Weather in Orynin':'Прогноз погоди в Ориніні';button.setAttribute('aria-label',button.title);
   button.addEventListener('click',()=>{
-    if(location.hash&&location.hash!=='#home'){pendingWeatherScroll=true;location.hash='home';}
-    else scrollToWeather();
+    if($('#local-weather'))scrollToWeather();
+    else{pendingWeatherScroll=true;location.hash='home';}
   });
   if(localHeaderEnglish){
     document.title='My Orynin — 17 villages, Orynin community, history and local life';
@@ -266,7 +357,7 @@ function initializeLocalHeader(){
     $('#footer-library').textContent='Library';
   }
   updateLocalClock();syncLocalClock();setInterval(updateLocalClock,1000);setInterval(syncLocalClock,30*60*1000);
-  refreshLocalWeather();setInterval(refreshLocalWeather,15*60*1000);
+  setInterval(refreshLocalWeather,15*60*1000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateLocalClock();syncLocalClock();refreshLocalWeather();}});
 }
 
@@ -280,7 +371,7 @@ function marketPage(){let cats=['Усі','Продукти','Послуги','Р
 function educationPage(){return '<div class="wrap page">'+heading('Освіта та розвиток','Можливості для дітей, молоді й дорослих — незалежно від місця проживання.')+'<div class="grid">'+education.map(x=>'<article class="card"><span class="badge">'+x.tag+'</span><h3>'+x.title+'</h3><p>'+x.body+'</p><div class="card-footer"><a class="btn secondary small" href="'+x.url+'" target="_blank" rel="noopener noreferrer">Навчатися ↗</a></div></article>').join('')+'</div><div class="card topgap"><h3>Освітній клуб Ориніна</h3><p>Ідея майбутньої програми: онлайн-наставники з діаспори, мовні клуби, цифрові навички, допомога з професійною орієнтацією.</p><div class="card-footer"><a href="#projects" class="btn">Підтримати ініціативу →</a></div></div></div>'}
 function projectsPage(){return '<div class="wrap page" id="shared-initiatives" data-no-translate><p class="muted">'+(window.OryninI18n?.lang==='en'?'Loading community initiatives…':'Завантаження ініціатив громади…')+'</p></div>'}
 function eventsPage(){return '<div class="wrap page">'+heading('Події громади','Календар зустрічей, волонтерських заходів і культурного життя.')+'<div class="stack">'+events.map(x=>'<article class="card event"><div class="datebox"><strong>'+x.day+'</strong><small>'+x.month+'</small></div><div style="flex:1"><h3>'+x.title+'</h3><p>'+x.body+'</p><div class="card-footer"><button class="btn '+(joins.includes(x.id)?'secondary':'')+'" data-join="'+x.id+'">'+(joins.includes(x.id)?'✓ Цікавить':'Мені цікаво')+'</button></div></div></article>').join('')+'</div><p class="note">Дні та події умовні, лише для тесту. Реальні дати ще не додані.</p></div>'}
-function render(scroll=true){let route=location.hash.slice(1)||'home';if(route.startsWith('villages/'))route='villages';if(!pages.includes(route))route='home';const fn={home,villages:window.OryninVillages.render,history:historyPage,community,market:marketPage,education:educationPage,projects:projectsPage,events:eventsPage};window.OryninCommunityMap?.unmount();$('#main').innerHTML=fn[route]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+route));$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(route==='projects')window.OryninInitiatives?.mount();if(route==='home'){mountWeather();window.OryninCommunityMap?.mount();}if(route==='home'||route==='villages')window.OryninVillages.mount();if(route==='history'){drawMap();$('#mapSearch').addEventListener('input',ev=>drawMap(ev.target.value))}if(scroll)window.scrollTo(0,0);if(route==='home'&&pendingWeatherScroll){pendingWeatherScroll=false;requestAnimationFrame(scrollToWeather);}}
+function render(scroll=true){let route=location.hash.slice(1)||'home';if(route.startsWith('villages/'))route='villages';if(!pages.includes(route))route='home';const fn={home,villages:window.OryninVillages.render,history:historyPage,community,market:marketPage,education:educationPage,projects:projectsPage,events:eventsPage};window.OryninCommunityMap?.unmount();$('#main').innerHTML=fn[route]();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+route));$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(route==='projects')window.OryninInitiatives?.mount();if(route==='home')window.OryninCommunityMap?.mount();if(route==='villages'&&location.hash.startsWith('#villages/')){const villageHeading=$('#main .village-heading');if(villageHeading)villageHeading.insertAdjacentHTML('afterend',weatherMark(selectedWeatherPlace()));}if(route==='home'||route==='villages')window.OryninVillages.mount();if(route==='history'){drawMap();$('#mapSearch').addEventListener('input',ev=>drawMap(ev.target.value))}activateLocalPlace(selectedWeatherPlace());if(scroll)window.scrollTo(0,0);if(route==='home'&&pendingWeatherScroll){pendingWeatherScroll=false;requestAnimationFrame(scrollToWeather);}}
 function field(label,name,type,options){let inner=type==='select'?'<select class="search" name="'+name+'" required>'+options.map(x=>'<option value="'+e(x)+'">'+e(x)+'</option>').join('')+'</select>':type==='textarea'?'<textarea class="search" name="'+name+'" required maxlength="1200"></textarea>':'<input class="search" name="'+name+'" required maxlength="120">';return '<div class="field"><label>'+e(label)+inner+'</label></div>'}
 let beforeModal;function openModal(kind){let title,fields,submit; if(kind==='post'){title='Новий допис';fields=field('Тема','cat','select',['Загальне','Історія','Взаємодопомога','Розвиток'])+field('Заголовок','title','text')+field('Текст','body','textarea');submit=d=>{posts.unshift({id:id(),cat:d.cat,title:d.title,body:d.body,author:'Ви (локальне демо)',comments:[]});save('posts',posts);view='posts';topic='Усі'}}else if(kind==='market'){title='Додати оголошення';fields=field('Категорія','cat','select',['Продукти','Послуги','Робота','Інше'])+field('Назва','title','text')+field('Ціна або умови','price','text')+field('Опис','body','textarea');submit=d=>{market.unshift({id:id(),...d});save('market',market);category='Усі'}}else{return}
 beforeModal=document.activeElement;$('#dialog-title').textContent=title;$('#dialogForm').innerHTML=fields+'<p class="note">Не вводьте номер телефону, адресу чи інші особисті дані. Запис зберігається лише у цьому браузері.</p><button class="btn" type="submit">Зберегти для тесту</button>';$('#modal').hidden=false;$('#dialogForm').querySelector('input,select,textarea')?.focus();$('#dialogForm').onsubmit=ev=>{ev.preventDefault();let d=Object.fromEntries(new FormData(ev.currentTarget));Object.keys(d).forEach(k=>d[k]=d[k].trim());if(Object.values(d).some(v=>!v)){notify('Заповніть усі поля.');return}submit(d);closeModal();render(false);notify('Збережено в демоверсії.')}}
