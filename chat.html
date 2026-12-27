@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="chat.css?v=3">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=3"></script>
-<script defer src="chat.js?v=6"></script>
+<script defer src="chat.js?v=7"></script>
 <link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="analytics.js?v=1"></script>
 <link rel="stylesheet" href="radio.css?v=1">
@@ -35,6 +35,7 @@
    <div id="notice" class="notice" role="status" aria-live="polite"></div>
    <div id="loading"><p data-t="loading">Підключаємося до сервера…</p></div>
    <div id="auth" hidden>
+    <p class="hint"><a class="backlink" href="privacy.html" data-local data-t="privacyLink">Політика конфіденційності</a> · <a class="backlink" href="terms.html" data-local data-t="termsLink">Правила користування</a></p>
     <div class="switch" role="group" aria-label="Вхід або реєстрація / Login or registration">
      <button type="button" id="mode-login" class="tab active" data-t="login" aria-pressed="true">Вхід</button>
      <button type="button" id="mode-signup" class="tab" data-t="signup" aria-pressed="false">Реєстрація</button>
@@ -43,7 +44,7 @@
     <p class="muted" data-t="authDescription">Це окремий обліковий запис сайту, не пароль GitHub чи Supabase.</p>
     <div id="google-signin-wrap" class="google-signin-wrap" hidden>
      <button type="button" id="google-signin" class="google-signin"><span class="google-letter" aria-hidden="true">G</span><span data-t="googleSignIn">Продовжити з Google</span></button>
-     <p class="hint" data-t="googlePrivacyHint">Без нового пароля. Підтвердьте вхід через Google, створіть профіль і одразу долучайтеся до спілкування.</p>
+     <p class="hint" data-t="googlePrivacyHint">Без нового пароля. Google передає основні дані профілю та електронну пошту для входу. Доступ до Gmail, контактів чи файлів не запитується.</p>
      <div class="auth-divider"><span data-t="orEmail">або електронною поштою</span></div>
     </div>
     <form id="auth-form">
@@ -191,7 +192,7 @@
   </aside>
  </div>
 </main>
-<footer class="footer"><div class="wrap"><b data-t="brand">Мій Оринін</b><small data-t="foot">Незалежний проєкт громади · не офіційний сайт</small></div></footer>
+<footer class="footer"><div class="wrap"><b data-t="brand">Мій Оринін</b><small data-t="foot">Незалежний проєкт громади · не офіційний сайт</small><p class="hint"><a class="backlink" href="privacy.html" data-local data-t="privacyLink">Політика конфіденційності</a> · <a class="backlink" href="terms.html" data-local data-t="termsLink">Правила користування</a></p></div></footer>
 <aside class="orynin-radio" data-no-translate>
   <div class="orynin-radio-inner">
     <div class="orynin-radio-station">

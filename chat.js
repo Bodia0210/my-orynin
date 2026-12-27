@@ -5,7 +5,7 @@
     heading:'Community chat',intro:'Connect with residents of all 17 villages, wherever you are. Messages are stored on our shared server.',
     loading:'Connecting to the server…',login:'Sign in',signup:'Register',loginHeading:'Sign in to the community',signupHeading:'Create an account',
     authDescription:'This is a separate website account, not your GitHub or Supabase password.',email:'Email',password:'Password',
-    googleSignIn:'Continue with Google',googlePrivacyHint:'No new password. Sign in with Google, create your profile and join the conversation immediately.',orEmail:'or use email',
+    googleSignIn:'Continue with Google',googlePrivacyHint:'No new password. Google shares basic profile information and email for sign-in. We do not request access to Gmail, contacts or files.',privacyLink:'Privacy policy',termsLink:'Terms of use',orEmail:'or use email',
     googleFailed:'Could not sign in with Google. Please try again or contact the administrator.',
     signupVillage:'Your village (optional)',signupVillagePrivacy:'Only you and the site owner can see your choice. This is not proof of residence.',
     village_0:'Prefer not to say',
