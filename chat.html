@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>Загальний чат — Мій Оринін</title>
-<link rel="stylesheet" href="chat.css?v=1">
+<link rel="stylesheet" href="chat.css?v=2">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=1"></script>
-<script defer src="chat.js?v=3"></script>
+<script defer src="chat.js?v=4"></script>
 <link rel="stylesheet" href="analytics.css?v=1">
 <script defer src="analytics.js?v=1"></script>
 <link rel="stylesheet" href="radio.css?v=1">
@@ -46,6 +46,31 @@
      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
      <label for="password" data-t="password">Пароль</label>
      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+     <div id="signup-village-wrap" hidden>
+      <label for="signup-village" data-t="signupVillage">Ваше село (необов’язково)</label>
+      <select id="signup-village" autocomplete="off" disabled>
+       <option value="" data-t="village_0">Не вказувати</option>
+       <option value="adamivka" data-t="village_1">Адамівка</option>
+       <option value="dobrovillia" data-t="village_2">Добровілля</option>
+       <option value="zalissia-pershe" data-t="village_3">Залісся Перше</option>
+       <option value="kadyivtsi" data-t="village_4">Кадиївці</option>
+       <option value="kizia" data-t="village_5">Кізя</option>
+       <option value="niverka" data-t="village_6">Ніверка</option>
+       <option value="novovolodymyrivka" data-t="village_7">Нововолодимирівка</option>
+       <option value="orynin" data-t="village_8">Оринін</option>
+       <option value="paraivka" data-t="village_9">Параївка</option>
+       <option value="pidpylippia" data-t="village_10">Підпилип’я</option>
+       <option value="podoliany" data-t="village_11">Подоляни</option>
+       <option value="pryvorottia" data-t="village_12">Привороття</option>
+       <option value="ripyntsi" data-t="village_13">Ріпинці</option>
+       <option value="surzha" data-t="village_14">Суржа</option>
+       <option value="teklivka" data-t="village_15">Теклівка</option>
+       <option value="chornokozyntsi" data-t="village_16">Чорнокозинці</option>
+       <option value="shustivtsi" data-t="village_17">Шустівці</option>
+       <option value="outside" data-t="village_18">За межами громади</option>
+      </select>
+      <p class="hint" data-t="signupVillagePrivacy">Вибір бачить лише власник сайту та ви. Це не підтвердження місця проживання.</p>
+     </div>
      <p id="signup-hint" class="hint" hidden data-t="signupHint">Мінімум 12 символів. Підтвердіть пошту, а потім створіть профіль.</p>
      <button class="btn full" id="auth-submit" type="submit" data-t="login">Вхід</button>
     </form>
