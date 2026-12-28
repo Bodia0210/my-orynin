@@ -18,8 +18,8 @@
   flex-direction: column;
   margin: 0;
   min-width: 0;
-  max-height: calc(100vh - var(--home-sticky-top, 140px) - var(--orynin-radio-height, 62px) - 14px);
-  max-height: calc(100dvh - var(--home-sticky-top, 140px) - var(--orynin-radio-height, 62px) - 14px - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100vh - var(--home-start-top, var(--home-sticky-top, 140px)) - var(--orynin-radio-height, 62px) - 14px);
+  max-height: calc(100dvh - var(--home-start-top, var(--home-sticky-top, 140px)) - var(--orynin-radio-height, 62px) - 14px - env(safe-area-inset-bottom, 0px));
   padding: 15px 13px 13px;
   box-shadow: 0 6px 18px rgba(24, 48, 37, .05);
 }
@@ -78,20 +78,20 @@
 .home-village-directory .hub-help input { min-width: 0; }
 .home-content .hero { padding: 0 0 20px; }
 .home-content .hero-grid {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 24px;
 }
 .home-content .hero h1 {
-  font-size: clamp(37px, 4.1vw, 58px);
+  font-size: clamp(36px, 3.7vw, 52px);
   margin: 10px 0 12px;
 }
-.home-content .hero p { font-size: 17px; line-height: 1.55; }
-.home-content .hero .hero-secondary-copy { font-size: 16px; margin-top: 8px; }
+.home-content .hero p { font-size: 16px; line-height: 1.5; max-width: none; }
+.home-content .hero .hero-secondary-copy { font-size: 15px; margin-top: 8px; }
 .home-content .hero .actions { margin-top: 14px; gap: 8px; }
 .home-content .hero-image {
   aspect-ratio: 1.46;
   min-height: 240px;
-  max-height: 330px;
+  max-height: 300px;
 }
 .home-content .hero-image img { object-position: 50% 25%; }
 .home-content .gm-panel:not(:fullscreen) { padding: 16px; margin-bottom: 15px; }
@@ -113,7 +113,18 @@
   .home-content .gm-panel:not(:fullscreen) .gm-layout { grid-template-columns: minmax(0, 1fr) minmax(165px, 190px); gap: 9px; }
   .home-content .gm-panel:not(:fullscreen) .gm-header { align-items: flex-start; flex-wrap: wrap; }
 }
-@media (max-height: 500px) and (min-width: 1051px) {
+/* Keep actions visible and fit as many villages as possible on normal laptop screens. */
+@media (max-height: 1000px) and (min-width: 1051px) {
+  .home-layout .home-village-directory { padding: 12px 12px 10px; }
+  .home-layout .home-village-directory .hub-head { margin-bottom: 8px; }
+  .home-layout .home-village-directory h2 { font-size: 26px; }
+  .home-layout .home-village-directory .hub-head p { font-size: 14px; margin-top: 3px; }
+  .home-layout .home-village-directory .village-grid.compact { gap: 2px; }
+  .home-layout .home-village-directory .village-tile { min-height: 29px; padding-top: 3px; padding-bottom: 3px; }
+  .home-village-directory .hub-actions { margin-top: 8px; }
+  .home-village-directory .hub-actions .btn { padding-top: 6px; padding-bottom: 6px; }
+}
+@media (max-height: 590px) and (min-width: 1051px) {
   .home-layout .home-village-directory { position: static; max-height: none; }
   .home-layout .home-village-directory .village-grid.compact { overflow: visible; }
 }

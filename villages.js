@@ -63,7 +63,15 @@
   let homeOffsetsBound=false;
   function syncHeaderOffset(){
     const header=document.querySelector('.topbar');
-    if(header)document.documentElement.style.setProperty('--home-sticky-top',Math.ceil(header.getBoundingClientRect().height+14)+'px');
+    if(!header)return;
+    const top=Math.ceil(header.getBoundingClientRect().height+14);
+    document.documentElement.style.setProperty('--home-sticky-top',top+'px');
+    const layout=document.querySelector('.home-layout');
+    if(layout){
+      const padding=parseFloat(getComputedStyle(layout).paddingTop)||0;
+      const start=Math.max(top,Math.ceil(layout.getBoundingClientRect().top+window.scrollY+padding));
+      document.documentElement.style.setProperty('--home-start-top',start+'px');
+    }
   }
   function mountHomeDirectory(){
     const directory=document.querySelector('.home-village-directory');
