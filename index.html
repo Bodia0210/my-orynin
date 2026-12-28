@@ -124,6 +124,114 @@ html[lang="uk"] [data-en-only]{display:none!important}
 <link rel="stylesheet" href="community-map.css?v=1">
 <link rel="stylesheet" href="brand-flag.css?v=1">
 <link rel="stylesheet" href="home-compact.css?v=5">
+<style id="orynin-mobile-layout">
+/* Mobile-only enhancements. The original layout remains untouched above 760px
+   and remains usable if JavaScript is unavailable. */
+.om-mobile-only{display:none!important}
+@media(max-width:760px){
+  body.orynin-mobile-ready{--om-text:18px;--om-small:15px;--om-navheight:69px;font-size:17px;line-height:1.55;padding-bottom:calc(var(--om-navheight) + env(safe-area-inset-bottom,0px))}
+  body.orynin-mobile-ready.om-large-text{--om-text:21px;--om-small:17px;font-size:20px}
+  .orynin-mobile-ready .topbar .nav{min-height:62px;padding:9px 14px;flex-wrap:nowrap;gap:10px}
+  .orynin-mobile-ready .topbar .brand{min-width:0;flex:1 1 auto;gap:9px}
+  .orynin-mobile-ready .topbar .brand b{font-size:24px;white-space:nowrap}
+  .orynin-mobile-ready .topbar .brand small{font-size:11px;letter-spacing:.02em}
+  .orynin-mobile-ready .topbar .brand>.orynin-brand-flag{width:48px;height:32px}
+  .orynin-mobile-ready .topbar .navbutton,.orynin-mobile-ready .topbar .navlinks,.orynin-mobile-ready .topbar .lang-switch{display:none!important}
+  .orynin-mobile-ready .om-font{display:inline-flex!important;align-items:center;justify-content:center;min-width:48px;min-height:44px;flex-shrink:0;color:#fff;background:#285849;border:1px solid #99b7a5;border-radius:8px;font-size:21px;font-weight:750;line-height:1}
+  .orynin-mobile-ready .om-font[aria-pressed=true]{background:#e4ecdf;color:#163d32}
+  .orynin-mobile-ready .header-utility{background:#e4ecdf;border-top:1px solid #dce4d4;border-bottom:1px solid #cdd9ca}
+  .orynin-mobile-ready .header-utility .header-local{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 14px;min-height:57px;color:#163d32;align-items:center}
+  .orynin-mobile-ready .header-local>.ann-ticker,.orynin-mobile-ready .header-local>.header-solar{display:none!important}
+  .orynin-mobile-ready .header-clock{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:center;line-height:1.3}
+  .orynin-mobile-ready .om-date{display:block!important;flex-basis:100%;font-size:var(--om-small);font-weight:700;color:#163d32}
+  .orynin-mobile-ready .header-clock-label{color:#385746;font-weight:650;font-size:var(--om-small)}
+  .orynin-mobile-ready .header-clock time{color:#163d32;font-size:var(--om-small)}
+  .orynin-mobile-ready .header-weather{background:#fffdf7;color:#163d32;border:1px solid #99b29e;min-height:44px;padding:7px 9px;gap:5px;flex-wrap:wrap;justify-content:center;max-width:145px;font-size:var(--om-small)}
+  .orynin-mobile-ready .header-weather-icon{font-size:19px}
+  .orynin-mobile-ready .header-weather-arrow{color:#315b47;font-size:14px}
+  .orynin-mobile-ready .om-weather-label{display:block!important;flex-basis:100%;text-align:center;font-size:13px;line-height:1.15}
+  .orynin-mobile-ready.om-on-home .demo{display:none}
+  .orynin-mobile-ready .demo{font-size:13px;padding:8px 14px}
+  .orynin-mobile-ready .demo strong{font-size:14px!important}
+  .orynin-mobile-ready .orynin-radio{display:none!important}
+  .orynin-mobile-ready .home-layout.wrap{display:block;padding:16px 14px 22px}
+  .orynin-mobile-ready .home-layout>.home-village-directory,.orynin-mobile-ready .home-layout>.home-month-calendar,.orynin-mobile-ready .home-content>.hero,.orynin-mobile-ready .home-content>.section{display:none!important}
+  .orynin-mobile-ready .home-content{margin-top:20px}
+  .orynin-mobile-ready .om-home{display:block!important;min-width:0}
+  .orynin-mobile-ready .om-home h1{font-size:clamp(25px,6.8vw,30px);line-height:1.17;color:#163d32;margin:0 0 14px;letter-spacing:-.025em}
+  .orynin-mobile-ready.om-large-text .om-home h1{font-size:clamp(27px,7.5vw,33px)}
+  .orynin-mobile-ready .om-village{display:flex;align-items:center;gap:10px;min-height:66px;padding:12px;background:#163d32;border-radius:11px;color:#fff;text-align:left}
+  .orynin-mobile-ready .om-village>span{flex:1;min-width:0}
+  .orynin-mobile-ready .om-village strong{display:block;font-size:calc(var(--om-text) + 1px);line-height:1.25}
+  .orynin-mobile-ready .om-village small{display:block;color:#edf5e9;font-size:var(--om-small);line-height:1.35;overflow-wrap:anywhere;margin-top:2px}
+  .orynin-mobile-ready .om-icon{display:inline-block;width:25px;height:25px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .orynin-mobile-ready .om-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:11px 0 15px}
+  .orynin-mobile-ready .om-action{display:flex;flex-direction:column;align-items:start;justify-content:flex-start;gap:4px;min-height:108px;min-width:0;padding:12px;border:1px solid #c3d0be;background:#fffdf7;border-radius:10px;color:#163d32;box-shadow:0 2px 6px #173c3010;overflow-wrap:anywhere}
+  .orynin-mobile-ready .om-action .om-icon{margin-bottom:2px;width:27px;height:27px}
+  .orynin-mobile-ready .om-action strong{font-size:var(--om-text);line-height:1.22;font-weight:750}
+  .orynin-mobile-ready .om-action small{font-size:var(--om-small);color:#395646;line-height:1.35}
+  .orynin-mobile-ready .om-announcements{padding:12px 12px 12px 10px;border:1px solid #d8ccad;border-left:4px solid #b88c4b;background:#fffdf7;border-radius:10px}
+  .orynin-mobile-ready .om-ann-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+  .orynin-mobile-ready .om-ann-head h2{font-family:inherit;font-size:var(--om-text);font-weight:750;line-height:1.3}
+  .orynin-mobile-ready .om-ann-head a{display:inline-flex;align-items:center;min-height:44px;font-size:var(--om-small);font-weight:750;color:#285849;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .orynin-mobile-ready .om-ann-row{display:flex;align-items:center;gap:9px}
+  .orynin-mobile-ready .om-ann-row>.om-icon{color:#825b27}
+  .orynin-mobile-ready .om-ann-link{flex:1;min-width:0;padding:7px 0;min-height:44px;font-size:var(--om-text);font-weight:650;line-height:1.4;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;color:#163d32}
+  .orynin-mobile-ready .om-ann-next{color:#163d32;background:#e7eee1;border:1px solid #b3c3b0;border-radius:7px;min-height:44px;min-width:44px;font-size:25px;line-height:1;flex-shrink:0}
+  .orynin-mobile-ready .om-ann-next[hidden]{display:none!important}
+  .orynin-mobile-ready .om-more{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:49px;text-align:left;color:#163d32;background:transparent;border:1px solid #829f88;border-radius:9px;padding:10px 12px;margin-top:14px;font-size:var(--om-text);font-weight:700}
+  .orynin-mobile-ready .om-home-note{font-size:13px;line-height:1.45;color:#435b4b;text-align:center;margin:11px 0 0}
+  .orynin-mobile-ready .om-home-note strong{display:block;font-weight:650}
+  .orynin-mobile-ready .daily-panel .daily-links a{display:inline-flex;align-items:center;min-height:44px;font-size:var(--om-small)}
+  .orynin-mobile-ready .daily-panel h3{font-size:var(--om-text)}
+  .orynin-mobile-ready .om-solar-details{display:block!important;border-top:1px solid #d1dccf;margin-top:13px;padding-top:12px}
+  .orynin-mobile-ready .om-solar-details h3{font-size:var(--om-text);margin:0 0 8px;color:#163d32}
+  .orynin-mobile-ready .om-solar-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .orynin-mobile-ready .om-solar-values>div{background:#eef2e9;border-radius:7px;padding:7px 5px;text-align:center;min-width:0;overflow-wrap:anywhere}
+  .orynin-mobile-ready .om-solar-values span,.orynin-mobile-ready .om-solar-values strong{display:block;font-size:var(--om-small)}
+  .orynin-mobile-ready .om-solar-values strong{color:#163d32;font-weight:750}
+  .orynin-mobile-ready .om-bottom{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:21;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:#fffdf7;border-top:1px solid #b7c8b6;box-shadow:0 -3px 13px #173c301c;min-height:var(--om-navheight)}
+  .orynin-mobile-ready .om-bottom>a,.orynin-mobile-ready .om-bottom>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:53px;min-width:0;border:none;border-radius:8px;color:#315b47;background:transparent;padding:4px 2px;font-size:13px;font-weight:750;line-height:1.15;text-align:center}
+  .orynin-mobile-ready.om-large-text .om-bottom>a,.orynin-mobile-ready.om-large-text .om-bottom>button{font-size:14px}
+  .orynin-mobile-ready .om-bottom [aria-current=page]{background:#e4ecdf;color:#163d32}
+  .orynin-mobile-ready .om-bottom .om-icon{width:24px;height:24px}
+  .orynin-mobile-ready .om-menu[open]{display:block!important;position:fixed;inset:auto 0 0;width:100%;max-width:100%;max-height:calc(100dvh - 16px);margin:0;border:0;border-radius:17px 17px 0 0;background:#fffdf7;color:#163d32;padding:17px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;box-shadow:0 -10px 35px #173c3040}
+  .orynin-mobile-ready .om-menu:not([open]){display:none!important}
+  .orynin-mobile-ready .om-menu::backdrop{background:#112e26a8}
+  .orynin-mobile-ready .om-menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #d9e0d5;padding-bottom:10px;margin-bottom:10px}
+  .orynin-mobile-ready .om-menu-head h2{font-size:26px}
+  .orynin-mobile-ready .om-menu-close{display:grid;place-items:center;min-height:44px;min-width:44px;border:1px solid #a3b6a4;background:#f3f5ef;color:#163d32;border-radius:8px;font-size:25px}
+  .orynin-mobile-ready .om-menu-links{display:grid;gap:7px}
+  .orynin-mobile-ready .om-menu-links>a,.orynin-mobile-ready .om-menu-links>button{display:flex;align-items:center;gap:10px;text-align:left;min-height:50px;width:100%;padding:9px 12px;background:#f4f6ef;border:1px solid #d4ded0;border-radius:8px;color:#163d32;font-size:var(--om-text);line-height:1.35;font-weight:650;overflow-wrap:anywhere}
+  .orynin-mobile-ready .om-menu-links>a>span,.orynin-mobile-ready .om-menu-links>button>span{flex:1;min-width:0}
+  .orynin-mobile-ready .om-language{margin-top:17px;padding-top:12px;border-top:1px solid #d4ded0}
+  .orynin-mobile-ready .om-language h3{font-size:var(--om-text);margin-bottom:8px}
+  .orynin-mobile-ready .om-language-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .orynin-mobile-ready .om-language-buttons button{min-height:47px;font-size:var(--om-small);font-weight:700;color:#163d32;background:#f4f6ef;border:1px solid #a3b6a4;border-radius:8px;padding:7px;overflow-wrap:anywhere}
+  .orynin-mobile-ready .om-language-buttons button[aria-pressed=true]{background:#163d32;color:white}
+  .orynin-mobile-ready .page{padding:24px 14px 35px}
+  .orynin-mobile-ready .page .btn,.orynin-mobile-ready .page .tab,.orynin-mobile-ready .page .mk-btn,.orynin-mobile-ready .page .mapitem,.orynin-mobile-ready .page .village-action{min-height:44px;font-size:var(--om-small)}
+  .orynin-mobile-ready .page input:not([type=checkbox]):not([type=radio]),.orynin-mobile-ready .page textarea,.orynin-mobile-ready .page select{min-height:44px;font-size:16px}
+  .orynin-mobile-ready .page label,.orynin-mobile-ready .page .mk-label{font-size:var(--om-small)}
+  .orynin-mobile-ready .page .village-grid.directory{grid-template-columns:1fr}
+  .orynin-mobile-ready .page .village-grid.directory .village-tile{font-size:var(--om-text);min-height:54px}
+  .orynin-mobile-ready .page .mapitem{padding:10px;font-size:var(--om-text)}
+  .orynin-mobile-ready #local-weather,.orynin-mobile-ready #community-map{scroll-margin-top:150px}
+  .orynin-mobile-ready .toast{bottom:calc(var(--om-navheight) + env(safe-area-inset-bottom,0px) + 12px)}
+  .orynin-mobile-ready .om-mobile-only:focus-visible,.orynin-mobile-ready .om-mobile-only :focus-visible{outline:3px solid #b88c4b;outline-offset:3px}
+  @media(max-width:360px){
+    .orynin-mobile-ready .topbar .brand b{font-size:21px}
+    .orynin-mobile-ready .topbar .brand>.orynin-brand-flag{width:42px;height:28px}
+    .orynin-mobile-ready .home-layout.wrap{padding-left:11px;padding-right:11px}
+    .orynin-mobile-ready .om-grid{gap:8px}
+    .orynin-mobile-ready .om-action{padding:10px}
+    .orynin-mobile-ready .om-action strong{font-size:calc(var(--om-text) - 1px)}
+    .orynin-mobile-ready .om-bottom>a,.orynin-mobile-ready .om-bottom>button{font-size:12px}
+    .orynin-mobile-ready.om-large-text .om-bottom>a,.orynin-mobile-ready.om-large-text .om-bottom>button{font-size:13px}
+  }
+  @media(prefers-reduced-motion:reduce){.orynin-mobile-ready .om-mobile-only{scroll-behavior:auto}}
+}
+</style>
 </head>
 <body class="community-expanded">
 <header class="topbar"><div class="wrap nav"><a href="#home" class="brand"><img class="orynin-brand-flag" src="assets/orynin-flag.svg" width="60" height="40" alt="" aria-hidden="true" title="Неофіційний прапор проєкту «Мій Оринін»"><span><b>Мій Оринін</b><small>ПОДІЛЛЯ · УКРАЇНА</small></span></a><button class="navbutton" id="menuBtn" aria-label="Відкрити меню" aria-expanded="false">☰</button><nav class="navlinks" id="nav" aria-label="Навігація"><a href="#home">Головна</a><a href="#villages">Наші села</a><a href="#history">Історія</a><a href="#community">Спільнота</a><a href="#market">Ринок</a><a href="#rides">Попутник</a><a href="#education">Освіта</a><a href="#projects">Ініціативи</a><a href="#events">Календар</a></nav><div class="lang-switch" role="group" aria-label="Мова сайту"><button type="button" data-language="uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></div><div class="header-utility"><div class="wrap header-local" data-no-translate aria-label="Оголошення, місцевий час, погода та сонце"><div id="announcement-ticker" class="ann-ticker" data-no-translate aria-label="Актуальні оголошення"></div><div class="header-clock"><span id="header-clock-label" class="header-clock-label">Оринін</span><time id="header-clock" aria-label="Поточний час в Ориніні">--:--</time></div><button id="header-weather-link" class="header-weather" type="button" title="Прогноз погоди в Ориніні" aria-label="Прогноз погоди в Ориніні"><span id="header-weather-icon" class="header-weather-icon" aria-hidden="true">—</span><span id="header-weather-temp">—</span><span class="header-weather-arrow" aria-hidden="true">⌄</span></button><div class="header-solar" id="header-solar" role="group" aria-label="Сонце сьогодні"><div class="solar-item"><span class="solar-icon" aria-hidden="true">↗</span><div><span id="header-sunrise-label" class="solar-label">Схід сонця</span><time id="header-sunrise">—</time></div></div><div class="solar-item"><span class="solar-icon" aria-hidden="true">↘</span><div><span id="header-sunset-label" class="solar-label">Захід сонця</span><time id="header-sunset">—</time></div></div><div class="solar-item"><span class="solar-icon" aria-hidden="true">☀</span><div><span id="header-daylight-label" class="solar-label">Тривалість дня</span><span id="header-daylight" class="solar-value">—</span></div></div></div></div></div></header>
@@ -411,6 +519,182 @@ window.addEventListener('hashchange',()=>render());render(false);initializeLocal
     </a>
   </div>
 </aside>
+<script id="orynin-mobile-controller">
+(() => {
+  'use strict';
+  const media=window.matchMedia('(max-width: 760px)');
+  const en=window.OryninI18n?.lang==='en';
+  const tr=(uk,eng)=>en?eng:uk;
+  const q=s=>document.querySelector(s);
+  const ns='http://www.w3.org/2000/svg';
+  const paths={
+    home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
+    pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0z',
+    car:'M4 16v3m16-3v3M3 13l2-6h14l2 6v3H3z M3 13h18 M7 14h1m8 0h1',
+    shop:'M3 10h18l-2 10H5z M8 10l4-7 4 7 M9 14v3m6-3v3',
+    chat:'M20 11a8 8 0 0 1-8 8H4l2.1-4A8 8 0 1 1 20 11z M8 10h8m-8 4h5',
+    book:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z M12 5v15',
+    menu:'M4 6h16M4 12h16M4 18h16',
+    arrow:'M9 6l6 6-6 6',
+    bell:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z M10 21h4',
+    map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16M15 5v16',
+    sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0z',
+    calendar:'M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2m4 0h2m-8 4h2',
+    news:'M4 4h14v16H4z M7 8h8M7 12h8M7 16h5 M18 8h3v12h-3',
+    phone:'M4 3h5l2 5-3 2c2 3 3 4 6 6l2-3 5 2v5c-9 2-19-8-17-17z',
+    education:'M2 8l10-5 10 5-10 5z M6 10v7c4 3 8 3 12 0v-7 M22 8v8',
+    idea:'M9 18h6m-5 3h4 M12 3a6 6 0 0 0-4 10c1 1 2 2 2 3h4c0-1 1-2 2-3a6 6 0 0 0-4-10z',
+    radio:'M4 8h16v12H4z M4 8l14-5 M8 12h3m-3 4h3 M16 13a2 2 0 1 0 0 4 2 2 0 1 0 0-4z',
+    info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 11v6m0-10v1'
+  };
+  function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;}
+  function icon(name){const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','om-icon');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[name]);svg.append(path);return svg;}
+  function btn(cls,text){const node=el('button',cls,text);node.type='button';return node;}
+  function anchor(cls,href,text){const node=el('a',cls,text);node.href=href;return node;}
+  function external(a){a.target='_blank';a.rel='noopener noreferrer';return a;}
+  function mobile(node){node.classList.add('om-mobile-only');node.setAttribute('data-no-translate','');return node;}
+  let active=false,observerMain,observerAnn,observerLocal,fontButton,dateNode,weatherLabel,bottom,menu,menuToggle,hub,annLink,annNext,solar,solarValues,pendingJump;
+  const dateFormatter=new Intl.DateTimeFormat(en?'en-GB':'uk-UA',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Kyiv'});
+  function updateLocal(){
+    if(!active)return;
+    const raw=q('#header-clock')?.dateTime,now=raw?new Date(raw):new Date();
+    if(dateNode&&!Number.isNaN(now.valueOf())){
+      const d=dateFormatter.format(now);dateNode.textContent=d.charAt(0).toUpperCase()+d.slice(1);
+    }
+    if(solarValues) ['header-sunrise','header-sunset','header-daylight'].forEach((id,i)=>{solarValues[i].textContent=document.getElementById(id)?.textContent||'—';});
+  }
+  function updateAnnouncement(){
+    if(!active||!annLink)return;
+    const source=q('#announcement-ticker .ann-link'),next=q('#announcement-ticker .ann-control:last-child');
+    annLink.textContent=source?.textContent?.trim()||tr('Переглянути місцеві оголошення','Browse local listings');
+    annLink.setAttribute('href',source?.getAttribute('href')||'#market');
+    annNext.hidden=!next||next.hidden;
+  }
+  function largeText(enabled){
+    document.body.classList.toggle('om-large-text',enabled);
+    fontButton.setAttribute('aria-pressed',String(enabled));
+    fontButton.setAttribute('aria-label',enabled?tr('Зменшити текст','Decrease text size'):tr('Збільшити текст','Increase text size'));
+    try{localStorage.setItem('orynin-mobile-large-text',enabled?'1':'0');}catch{}
+  }
+  function closeMenu(){if(menu?.open)menu.close();}
+  function openMenu(){if(active&&!menu.open)menu.showModal();}
+  function goToSection(id){
+    closeMenu();
+    const node=document.getElementById(id);
+    if(node){node.scrollIntoView({block:'start',behavior:'auto'});return;}
+    pendingJump=id;
+    if(location.hash!=='#home')location.hash='home';
+    else syncMain();
+  }
+  function menuEntry(list,label,ico,action,ext=false){
+    const item=typeof action==='string'?anchor('',action):btn('');
+    item.append(icon(ico),el('span','',label),icon('arrow'));
+    if(typeof action==='function')item.addEventListener('click',action);
+    else {if(ext)external(item);item.addEventListener('click',closeMenu);}
+    list.append(item);
+  }
+  function createMenu(){
+    menu=mobile(el('dialog','om-menu'));menu.id='orynin-mobile-menu';menu.setAttribute('aria-labelledby','om-menu-title');
+    const head=el('div','om-menu-head'),title=el('h2','',tr('Усі розділи сайту','All sections'));title.id='om-menu-title';
+    const close=btn('om-menu-close','×');close.setAttribute('aria-label',tr('Закрити меню','Close menu'));close.addEventListener('click',closeMenu);head.append(title,close);
+    const links=el('div','om-menu-links');
+    const entries=[
+      [tr('Головна','Home'),'home','#home'],[tr('Наші 17 сіл','Our 17 villages'),'pin','#villages'],
+      [tr('Попутник — поїздки','Rides'),'car','#rides'],[tr('Місцевий ринок','Local marketplace'),'shop','#market'],
+      [tr('Загальний чат громади','Community chat'),'chat','chat.html?lang='+(en?'en':'uk')],
+      [tr('Тематичні обговорення','Community discussions'),'chat','#community'],
+      [tr('Календар громади','Community calendar'),'calendar','#events'],
+      [tr('Погода і сонце','Weather and sun'),'sun',()=>goToSection('local-weather')],
+      [tr('Мапа громади','Community map'),'map',()=>goToSection('community-map')],
+      [tr('Історія та архів','History and archive'),'book','#history'],
+      [tr('Історична бібліотека','Historical library'),'book','library.html?lang='+(en?'en':'uk')],
+      [tr('Офіційні новини громади','Official community news'),'news','https://orynynska-gromada.gov.ua/news/',true],
+      [tr('Контакти сільської ради','Council contacts'),'phone','https://orynynska-gromada.gov.ua/feedback/',true],
+      [tr('Старостинські округи','Village representatives'),'info','https://orynynska-gromada.gov.ua/starostinski-okrugi-08-57-08-19-01-2021/',true],
+      [tr('Освіта та розвиток','Education and development'),'education','#education'],
+      [tr('Громадські ініціативи','Community initiatives'),'idea','#projects'],
+      [tr('Радіо — Хіт FM','Radio — Hit FM'),'radio','https://www.hitfm.ua/',true]
+    ];entries.forEach(a=>menuEntry(links,...a));
+    const language=el('div','om-language');language.append(el('h3','',tr('Мова сайту','Site language')));
+    const picks=el('div','om-language-buttons');
+    for(const [lang,label] of [['uk','Українська'],['en','English']]){
+      const b=btn('',label);b.lang=lang;b.setAttribute('aria-pressed',String(lang===(en?'en':'uk')));
+      b.addEventListener('click',()=>{closeMenu();window.OryninI18n?.chooseLanguage(lang);});picks.append(b);
+    }language.append(picks);menu.append(head,links,language);
+    menu.addEventListener('click',event=>{if(event.target===menu)closeMenu();});
+    menu.addEventListener('close',()=>{if(menuToggle)menuToggle.setAttribute('aria-expanded','false');});
+    document.body.append(menu);
+  }
+  function createBottom(){
+    bottom=mobile(el('nav','om-bottom'));bottom.setAttribute('aria-label',tr('Основна навігація','Main navigation'));
+    [[tr('Головна','Home'),'home','#home'],[tr('Села','Villages'),'pin','#villages'],[tr('Поїздки','Rides'),'car','#rides']].forEach(([label,ico,url])=>{
+      const a=anchor('',url);a.append(icon(ico),el('span','',label));a.dataset.omRoute=url.slice(1);a.addEventListener('click',()=>{if((location.hash||'#home')===url)window.scrollTo({top:0,behavior:'auto'});});bottom.append(a);
+    });
+    menuToggle=btn('');menuToggle.append(icon('menu'),el('span','',tr('Меню','Menu')));menuToggle.setAttribute('aria-haspopup','dialog');menuToggle.setAttribute('aria-controls','orynin-mobile-menu');menuToggle.setAttribute('aria-expanded','false');
+    menuToggle.addEventListener('click',()=>{menuToggle.setAttribute('aria-expanded','true');openMenu();});bottom.append(menuToggle);document.body.append(bottom);
+  }
+  function createHome(layout){
+    hub=mobile(el('section','om-home'));hub.setAttribute('aria-labelledby','om-home-title');
+    const heading=el('h1','',tr('Чим можемо допомогти?','How can we help?'));heading.id='om-home-title';
+    const favourite=layout.querySelector('.hub-favourite a');
+    const favName=favourite?.textContent?.trim().replace(/^(Моє село:|My village:)\s*/,'').replace(/\s*→\s*$/,'');
+    const village=anchor('om-village',favourite?.getAttribute('href')||'#villages');const vcopy=el('span');
+    vcopy.append(el('strong','',tr('Моє село','My village')),el('small','',favName?favName+' · '+tr('відкрити','open'):tr('Обрати зі списку 17 сіл','Choose from 17 villages')));
+    village.append(icon('pin'),vcopy,icon('arrow'));
+    const grid=el('div','om-grid');
+    const actions=[
+      [tr('Попутник','Rides'),tr('Знайти поїздку','Find a ride'),'car','#rides'],
+      [tr('Ринок','Marketplace'),tr('Купити / продати','Buy / sell'),'shop','#market'],
+      [tr('Спілкування','Community'),tr('Чат громади','Community chat'),'chat','chat.html?lang='+(en?'en':'uk')],
+      [tr('Історія','History'),tr('Фото та книги','Photos and books'),'book','#history']
+    ];actions.forEach(([name,desc,ico,href])=>{const a=anchor('om-action',href);a.append(icon(ico),el('strong','',name),el('small','',desc));grid.append(a);});
+    const announcement=el('section','om-announcements'),head=el('div','om-ann-head');head.append(el('h2','',tr('Оголошення','Announcements')),anchor('','#market',tr('Ринок →','Market →')));
+    const row=el('div','om-ann-row');annLink=anchor('om-ann-link','#market',tr('Переглянути місцеві оголошення','Browse local listings'));annNext=btn('om-ann-next','›');annNext.hidden=true;annNext.setAttribute('aria-label',tr('Наступне оголошення','Next announcement'));annNext.addEventListener('click',()=>q('#announcement-ticker .ann-control:last-child')?.click());row.append(icon('bell'),annLink,annNext);announcement.append(head,row);
+    const more=btn('om-more');more.append(el('span','',tr('Усі розділи сайту','All sections')),icon('arrow'));more.setAttribute('aria-haspopup','dialog');more.addEventListener('click',openMenu);
+    const note=el('p','om-home-note');note.append(el('strong','',tr('Незалежна громадська ініціатива — не офіційний сайт громади.','Independent community initiative — not the official community website.')),el('span','',tr('Тестова версія · тематичні дописи — локальне демо','Test version · discussion posts are a local demo')));
+    hub.append(heading,village,grid,announcement,more,note);layout.prepend(hub);updateAnnouncement();
+  }
+  function addSolar(){
+    solarValues=null;solar=null;
+    const weather=q('#local-weather');if(!weather)return;
+    solar=mobile(el('section','om-solar-details'));solar.append(el('h3','',tr('Сонце сьогодні','Sun today')));const values=el('div','om-solar-values');solarValues=[];
+    [tr('Схід сонця','Sunrise'),tr('Захід сонця','Sunset'),tr('Тривалість дня','Daylight')].forEach(label=>{const d=el('div'),value=el('strong','','—');d.append(el('span','',label),value);values.append(d);solarValues.push(value);});
+    solar.append(values);weather.append(solar);updateLocal();
+  }
+  function syncMain(){
+    if(!active)return;
+    const layout=q('#main .home-layout');
+    document.body.classList.toggle('om-on-home',!!layout);
+    if(layout&&!layout.querySelector('.om-home'))createHome(layout);else if(!layout){hub=null;annLink=null;annNext=null;}
+    if(!q('#local-weather .om-solar-details'))addSolar();
+    const route=(location.hash.slice(1)||'home').split('/')[0];
+    bottom.querySelectorAll('[data-om-route]').forEach(a=>{if(a.dataset.omRoute===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+    if(pendingJump){const target=document.getElementById(pendingJump);if(target){pendingJump=null;requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'auto'}));}}
+  }
+  function enable(){
+    if(active)return;active=true;
+    fontButton=mobile(btn('om-font','Аа'));q('.topbar .nav').append(fontButton);fontButton.addEventListener('click',()=>largeText(!document.body.classList.contains('om-large-text')));
+    let saved=false;try{saved=localStorage.getItem('orynin-mobile-large-text')==='1';}catch{}largeText(saved);
+    dateNode=mobile(el('span','om-date'));q('.header-clock').prepend(dateNode);
+    weatherLabel=mobile(el('span','om-weather-label',tr('Погода','Weather')));q('#header-weather-link').append(weatherLabel);
+    createMenu();createBottom();document.body.classList.add('orynin-mobile-ready');
+    observerMain=new MutationObserver(syncMain);observerMain.observe(q('#main'),{childList:true});
+    observerAnn=new MutationObserver(updateAnnouncement);observerAnn.observe(q('#announcement-ticker'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['href','hidden']});
+    observerLocal=new MutationObserver(updateLocal);observerLocal.observe(q('#header-clock'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['datetime']});observerLocal.observe(q('#header-solar'),{subtree:true,childList:true,characterData:true});
+    syncMain();updateLocal();
+  }
+  function disable(){
+    if(!active)return;active=false;closeMenu();
+    observerMain.disconnect();observerAnn.disconnect();observerLocal.disconnect();
+    [fontButton,dateNode,weatherLabel,bottom,menu,hub,solar].forEach(node=>node?.remove());
+    document.body.classList.remove('orynin-mobile-ready','om-large-text','om-on-home');hub=null;solar=null;annLink=null;annNext=null;solarValues=null;pendingJump=null;
+  }
+  const viewportChanged=()=>media.matches?enable():disable();
+  if(media.addEventListener)media.addEventListener('change',viewportChanged);else media.addListener(viewportChanged);
+  window.addEventListener('hashchange',()=>{if(active){closeMenu();syncMain();}});
+  viewportChanged();
+})();
+</script>
 </body></html>
 
 
