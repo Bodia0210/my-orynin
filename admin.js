@@ -2,7 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const nf=new Intl.NumberFormat('uk-UA');
-  const sections={home:'Головна',history:'Історія',community:'Спільнота та села',market:'Ринок',education:'Освіта',projects:'Ініціативи',events:'Події',library:'Бібліотека',chat:'Загальний чат'};
+  const sections={home:'Головна',history:'Історія',community:'Спільнота та села',market:'Ринок',education:'Освіта',projects:'Ініціативи',events:'Календар',library:'Бібліотека',chat:'Загальний чат'};
   const villages={orynin:'Оринін',adamivka:'Адамівка',dobrovillia:'Добровілля','zalissia-pershe':'Залісся Перше',kadyivtsi:'Кадиївці',kizia:'Кізя',niverka:'Ніверка',novovolodymyrivka:'Нововолодимирівка',paraivka:'Параївка',pidpylippia:'Підпилип’я',podoliany:'Подоляни',pryvorottia:'Привороття',ripyntsi:'Ріпинці',surzha:'Суржа',teklivka:'Теклівка',chornokozyntsi:'Чорнокозинці',shustivtsi:'Шустівці'};
   const fmt=n=>nf.format(Number(n)||0);
   const svgNS='http://www.w3.org/2000/svg';

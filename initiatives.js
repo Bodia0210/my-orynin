@@ -217,5 +217,5 @@
     const next=document.getElementById('shared-initiatives');if(!next||next===root)return;
     root=next;currentScope='public';offset=0;expanded=null;data=null;available=false;build();renderDrafts();refresh('public',0);
   }
-  window.OryninInitiatives={mount};mount();
+  window.OryninInitiatives={mount,getClient:async()=>{await init();return client;}};mount();
 })();
