@@ -37,7 +37,7 @@ async function refresh(){
  ]);
  if(token!==seq)return;
  const data=i=>results[i].status==='fulfilled'?results[i].value:[];
- const market=data(0).filter(r=>r.status==='published'&&r.title&&(!r.valid_until||r.valid_until>=day)).slice(0,10).map(r=>({key:'m'+r.id,text:t('Ринок: ','Market: ')+r.title+(r.valid_from&&r.valid_until?' · '+dateLabel(r.valid_from)+(r.valid_from===r.valid_until?'':' – '+dateLabel(r.valid_until)):''),href:'#market/search/'+encodeURIComponent(r.title),lastDay:r.valid_until}));
+ const market=data(0).filter(r=>r.status==='published'&&r.title&&(!r.valid_until||r.valid_until>=day)).slice(0,10).map(r=>({key:'m'+r.id,text:t('Ринок: ','Market: ')+r.title+(typeof r.contact==='string'&&r.contact.trim()?' · '+t('Контакт: ','Contact: ')+r.contact.trim().replace(/\s+/g,' '):''),href:'#market/search/'+encodeURIComponent(r.title),lastDay:r.valid_until}));
  const rides=data(1).filter(r=>r.status==='published'&&(r.kind==='request'||r.available>0)&&Date.parse(r.departure_at)>Date.now()).slice(0,10).map(r=>({key:'r'+r.id,text:(r.kind==='offer'?t('Підвезу: ','Ride offer: '):t('Шукаю попутника: ','Ride wanted: '))+r.origin+' → '+r.destination+' · '+tripTime(r.departure_at)+' · '+(r.kind==='offer'?t('місць: ','seats: ')+r.available:t('потрібно місць: ','seats needed: ')+r.capacity),href:'#rides/trip/'+r.id,departure:r.departure_at}));
  const events=data(2).filter(r=>r.title&&r.date>=day&&(!r.status||r.status==='published')).slice(0,10).map(r=>({key:'e'+r.id,text:t('Подія: ','Event: ')+dateLabel(r.date)+' · '+r.title,href:'#events/day/'+r.date,lastDay:r.date}));
  const fresh=[];for(let i=0;i<Math.max(market.length,rides.length,events.length);i++){for(const group of [market,rides,events])if(group[i])fresh.push(group[i])}

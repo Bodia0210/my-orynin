@@ -213,7 +213,7 @@ function editor(s,r){
  all.addEventListener('change',()=>{if(all.checked)checks.forEach(c=>c.checked=false)});
  group.append(grid);
  const consent=E('input');consent.type='checkbox';consent.checked=false;
- const note=E('p','mk-help',t('Оголошення, ім’я автора і зазначений контакт бачитимуть усі відвідувачі. Пошта з профілю не додається автоматично.','The listing, your display name and any supplied contact are public. Your account email is not added automatically.'));
+ const note=E('p','mk-help',t('Оголошення, ім’я автора і зазначений контакт бачитимуть усі відвідувачі. Контакт також показуватиметься у стрічці оголошень. Пошта з профілю не додається автоматично.','The listing, your display name and any supplied contact are public. The contact will also appear in the announcement ticker. Your account email is not added automatically.'));
  const row=E('div','mk-form-row');row.append(field(t('Категорія','Category'),cat),field(t('Ціна або умови (необов’язково)','Price or terms (optional)'),price));
  const formStatus=E('p','mk-alert');formStatus.setAttribute('role','status');
  const buttons=E('div','mk-actions'),submit=E('button','mk-btn primary',r?t('Зберегти зміни','Save changes'):t('Опублікувати','Publish'));submit.type='submit';
