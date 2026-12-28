@@ -42,7 +42,7 @@
   "Календар": "Calendar",
   "Календар громади": "Community calendar",
   "Свята, вихідні та події всіх 17 сіл.": "Holidays, weekends and events across all 17 villages.",
-  "Тестова версія · спільний чат та ініціативи · ринок і тематичні дописи — локальне демо": "Pilot version · shared chat and initiatives · market and topic posts are local demos",
+  "Тестова версія · спільний чат, ініціативи та ринок · тематичні дописи — локальне демо": "Pilot version · shared chat, initiatives and marketplace · topic posts are local demos",
   "Тестова версія · демонстраційний вміст · зміни зберігаються лише в цьому браузері": "Test version · Demo content · Changes are saved only in this browser",
   "Незалежний прототип громадської платформи · не офіційний сайт громади": "Independent community platform prototype · Not an official municipal website",
   "Пам’ятаємо минуле. Будуємо майбутнє.": "Remembering the past. Building the future.",
