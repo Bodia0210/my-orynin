@@ -11,7 +11,7 @@ const updatePause=()=>{root.classList.toggle('ann-paused',paused);pause.textCont
 pause.onclick=()=>{paused=!paused;updatePause();if(!paused&&items.length){if(link.classList.contains('ann-moving'))return;draw()}};next.onclick=()=>{if(items.length){index=(index+1)%items.length;draw();}};
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv'}).format(new Date());
 const dateLabel=d=>new Intl.DateTimeFormat(en?'en-CA':'uk-UA',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
-const tripTime=d=>new Intl.DateTimeFormat(en?'en-CA':'uk-UA',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Kyiv'}).format(new Date(d));
+const tripTime=d=>new Intl.DateTimeFormat(en?'en-CA':'uk-UA',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Kyiv'}).format(new Date(d));
 function draw(){
  clearTimeout(timer);link.classList.remove('ann-moving');
  if(!items.length){shown=null;link.textContent=t('Переглянути місцеві оголошення →','Browse local listings →');link.title=link.textContent;link.href='#market';pause.hidden=next.hidden=true;return}

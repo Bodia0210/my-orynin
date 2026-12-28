@@ -11,7 +11,7 @@
   const A=(label,href,cls='cal-source-link')=>{const a=E('a',cls,label);a.href=href;return a};
   const external=(label,href)=>{const a=A(label,href);a.target='_blank';a.rel='noopener noreferrer';return a};
   const B=(label,fn,cls='btn secondary small')=>{const b=E('button',cls,label);b.type='button';b.addEventListener('click',fn);return b};
-  const field=(label,el)=>{const l=E('label','cal-control-label',label);l.append(el);return l};
+  const field=(label,el)=>window.OryninDateTime.field(label,el,'cal-control-label');
   function select(options,value){
     const s=E('select');for(const [key,label] of options){const o=E('option','',label);o.value=key;s.append(o)}s.value=value;return s;
   }
@@ -249,8 +249,8 @@
     const form=E('form','cal-editor-form'), grid=E('div','cal-form-grid');
     const input=(label,type,name,opts={})=>{const el=E(type==='textarea'?'textarea':'input','search');if(type!=='textarea')el.type=type;el.name=name;Object.assign(el,opts);return [field(label,el),el];};
     const min=D.today(),max=D.iso(D.plus(new Date(min+'T00:00:00Z'),730));
-    const [dateLabel,date]=input(t('Дата','Date'),'date','date',{required:true,min,max,value:s.selected>=min&&s.selected<=max?s.selected:min});
-    const [timeLabel,time]=input(t('Час за Києвом (необов’язково)','Kyiv time (optional)'),'time','time');
+    const date=window.OryninDateTime.date({required:true,min,max,value:s.selected>=min&&s.selected<=max?s.selected:min}),dateLabel=field(t('Дата','Date'),date);
+    const time=window.OryninDateTime.time(),timeLabel=field(t('Час за Києвом (необов’язково)','Kyiv time (optional)'),time);
     const village=select(villages.map(x=>[x.id,x[en?'en':'uk']]),s.village);village.className='search';
     const category=select(['culture','community','education','memory','other'].map(k=>[k,categories[k]]),'community');category.className='search';
     grid.append(dateLabel,timeLabel,field(t('Село / громада','Village / community'),village),field(t('Категорія','Category'),category));

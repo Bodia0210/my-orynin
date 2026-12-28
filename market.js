@@ -6,7 +6,7 @@ const cats={goods:t('Товари','Goods'),food:t('Продукти','Food'),se
 const E=(tag,cls='',txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const B=(txt,fn,cls='mk-btn')=>{const b=E('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b};
 const A=(txt,url,cls='mk-btn')=>{const a=E('a',cls,txt);a.href=url;return a};
-const field=(txt,el)=>{const l=E('label','mk-label',txt);l.append(el);return l};
+const field=(txt,el)=>window.OryninDateTime.field(txt,el,'mk-label');
 const select=(pairs,val)=>{const el=E('select');for(const [k,v] of pairs){const o=E('option','',v);o.value=k;el.append(o)}el.value=val;return el};
 const input=(max,val='',type='text')=>{const el=E('input');el.type=type;el.maxLength=max;el.value=val;return el};
 const villageName=id=>V.find(x=>x.id===id)?.[lang]||id;
@@ -197,7 +197,7 @@ function editor(s,r){
  const title=input(120,r?.title),cat=select(Object.entries(cats),r?.category||'goods'),price=input(80,r?.price),body=E('textarea'),contact=input(160,r?.contact);
  title.required=true;title.minLength=3;body.required=true;body.minLength=3;body.maxLength=2000;body.rows=5;body.value=r?.body||'';
  title.value=r?.title||'';price.value=r?.price||'';contact.value=r?.contact||'';
- const from=E('input'),until=E('input');from.type='date';until.type='date';from.required=true;until.required=true;
+ const from=window.OryninDateTime.date({required:true}),until=window.OryninDateTime.date({required:true});
  const today=s.today||kyivToday();from.value=r?.status==='expired'?today:(r?.valid_from||today);until.value=r?.status==='expired'?'':(r?.valid_until||'');
  const syncDates=()=>{until.min=from.value>today?from.value:today;};from.addEventListener('change',syncDates);syncDates();
  const dates=E('fieldset','mk-village-field'),dateRow=E('div','mk-form-row');

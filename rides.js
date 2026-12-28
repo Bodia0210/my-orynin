@@ -4,13 +4,13 @@ const en=window.OryninI18n?.lang==='en',t=(a,b)=>en?b:a,lang=en?'en':'uk';
 const V=[{"id":"orynin","uk":"Оринін","en":"Orynin"},{"id":"adamivka","uk":"Адамівка","en":"Adamivka"},{"id":"dobrovillia","uk":"Добровілля","en":"Dobrovillia"},{"id":"zalissia-pershe","uk":"Залісся Перше","en":"Zalissia Pershe"},{"id":"kadyivtsi","uk":"Кадиївці","en":"Kadyivtsi"},{"id":"kizia","uk":"Кізя","en":"Kizia"},{"id":"niverka","uk":"Ніверка","en":"Niverka"},{"id":"novovolodymyrivka","uk":"Нововолодимирівка","en":"Novovolodymyrivka"},{"id":"paraivka","uk":"Параївка","en":"Paraivka"},{"id":"pidpylippia","uk":"Підпилип’я","en":"Pidpylippia"},{"id":"podoliany","uk":"Подоляни","en":"Podoliany"},{"id":"pryvorottia","uk":"Привороття","en":"Pryvorottia"},{"id":"ripyntsi","uk":"Ріпинці","en":"Ripyntsi"},{"id":"surzha","uk":"Суржа","en":"Surzha"},{"id":"teklivka","uk":"Теклівка","en":"Teklivka"},{"id":"chornokozyntsi","uk":"Чорнокозинці","en":"Chornokozyntsi"},{"id":"shustivtsi","uk":"Шустівці","en":"Shustivtsi"}];
 const E=(tag,cls='',txt)=>{let x=document.createElement(tag);x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
 const B=(txt,fn,cls='mk-btn')=>{let x=E('button',cls,txt);x.type='button';x.onclick=fn;return x};
-const F=(txt,x)=>{let l=E('label','mk-label',txt);l.append(x);return l};
+const F=(txt,x)=>window.OryninDateTime.field(txt,x,'mk-label');
 const I=(type='text',max=120,required=true)=>{let x=E('input');x.type=type;x.maxLength=max;x.required=required;return x};
 const S=(options,value)=>{let x=E('select');options.forEach(([v,n])=>{let o=E('option','',n);o.value=v;x.append(o)});if(value)x.value=value;return x};
 const offer=t('Підвезу','Offering a ride'),request=t('Шукаю попутника','Looking for a ride');
 const kinds=[['offer',offer],['request',request]],costs=[['free',t('Безкоштовно','Free')],['fuel',t('Разом на пальне','Share fuel costs')],['negotiable',t('За домовленістю','By agreement')]];
 const name=id=>V.find(v=>v.id===id)?.[lang]||id;
-const fmt=x=>new Intl.DateTimeFormat(en?'en-CA':'uk-UA',{timeZone:'Europe/Kyiv',dateStyle:'medium',timeStyle:'short'}).format(new Date(x));
+const fmt=x=>new Intl.DateTimeFormat(en?'en-CA':'uk-UA',{timeZone:'Europe/Kyiv',dateStyle:'medium',timeStyle:'short',hourCycle:'h23'}).format(new Date(x));
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv'}).format(new Date());
 let active,subscribed=false,lastUser;
 const live=s=>s===active&&s.root.isConnected;
@@ -59,7 +59,7 @@ function card(s,r){
  return x;
 }
 function editor(s){
- s.editor.replaceChildren();const f=E('form','mk-form'),kind=S(kinds),origin=I('text',100),dest=I('text',100),day=I('date'),time=I('time'),capacity=I('number'),cost=S(costs),contact=I('text',160),ret=I('text',160,false),notes=E('textarea');origin.minLength=dest.minLength=contact.minLength=2;day.min=today();capacity.min='1';capacity.max='12';capacity.value='1';notes.maxLength=700;notes.rows=3;
+ s.editor.replaceChildren();const f=E('form','mk-form'),kind=S(kinds),origin=I('text',100),dest=I('text',100),day=window.OryninDateTime.date({required:true,min:today()}),time=window.OryninDateTime.time({required:true}),capacity=I('number'),cost=S(costs),contact=I('text',160),ret=I('text',160,false),notes=E('textarea');origin.minLength=dest.minLength=contact.minLength=2;day.min=today();capacity.min='1';capacity.max='12';capacity.value='1';notes.maxLength=700;notes.rows=3;
  const row=(...els)=>{let x=E('div','mk-form-row');x.append(...els);return x};
  const datalist=E('datalist');datalist.id='ride-place-suggestions';[...V.map(v=>v[lang]),t('Кам’янець-Подільський','Kamianets-Podilskyi')].forEach(n=>{let o=E('option');o.value=n;datalist.append(o)});origin.setAttribute('list',datalist.id);dest.setAttribute('list',datalist.id);
  const field=E('fieldset','mk-village-field'),chosen=[],route=E('div','ride-route'),pick=S([['',t('Оберіть село…','Choose village…')],...V.map(v=>[v.id,v[lang]])]);field.append(E('legend','',t('Села маршруту (у порядку поїздки)','Route villages (in trip order)')),E('p','mk-help',t('Додайте села громади, звідки виїжджаєте, куди їдете або через які проїжджаєте.','Add community villages where you start, stop or pass through.')),row(pick,B(t('+ Додати село','+ Add village'),()=>add(pick.value))),route);
