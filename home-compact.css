@@ -166,3 +166,44 @@
 @media (prefers-reduced-motion: reduce) {
   .home-layout .btn { transition: none; }
 }
+
+/* A persistent directory on the left and a full-month calendar on the right. */
+.home-layout.wrap{grid-template-areas:"villages calendar" "villages content"}
+.home-layout .home-village-directory{grid-area:villages}
+.home-month-calendar{grid-area:calendar;align-self:start}
+.home-content{grid-area:content;container:home-main / inline-size}
+@media(min-width:1250px){
+  .home-layout.wrap{max-width:1740px;grid-template-columns:minmax(235px,265px) minmax(0,1fr) minmax(252px,285px);grid-template-areas:"villages content calendar";gap:18px;padding-left:24px;padding-right:24px}
+  .home-month-calendar{position:sticky;top:var(--home-sticky-top,140px);max-height:calc(100vh - var(--home-start-top,var(--home-sticky-top,140px)) - var(--orynin-radio-height,62px) - 14px);max-height:calc(100dvh - var(--home-start-top,var(--home-sticky-top,140px)) - var(--orynin-radio-height,62px) - 14px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+}
+@media(min-width:1250px) and (max-width:1490px){
+  .home-layout.wrap{grid-template-columns:235px minmax(0,1fr) 255px;gap:16px;padding-left:20px;padding-right:20px}
+}
+@media(min-width:1250px) and (max-height:590px){
+  .home-month-calendar{position:static;max-height:none;overflow:visible}
+}
+@media(min-width:1051px) and (max-width:1249px){
+  .home-layout.wrap{row-gap:18px;grid-template-rows:auto 1fr}
+  .home-month-calendar{width:100%;max-width:470px}
+}
+@media(max-width:1050px){
+  .home-layout.wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"villages" "calendar" "content";gap:16px}
+  .home-layout .home-village-directory{margin-bottom:0}
+  .home-month-calendar{width:100%;max-width:560px;justify-self:start}
+}
+@container home-main (max-width:790px){
+  .home-content .hero-grid{gap:15px}
+  .home-content .hero h1{font-size:clamp(34px,5.4cqw,43px)}
+  .home-content .hero-image{min-height:210px}
+  .home-content .gm-panel:not(:fullscreen) .gm-layout{grid-template-columns:minmax(0,1fr) 158px;gap:8px}
+  .home-content .gm-panel:not(:fullscreen) .gm-header{align-items:flex-start;flex-wrap:wrap}
+  .home-content .weather-grid{grid-template-columns:1fr;gap:14px}
+  .home-content .weather-current{border-right:0;padding:0 0 10px;border-bottom:1px solid #d1dccf}
+  .home-content .cal-home-list,.home-content .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container home-main (max-width:540px){
+  .home-content .hero-grid,.home-content .gm-panel:not(:fullscreen) .gm-layout,.home-content .cal-home-list,.home-content .grid{grid-template-columns:minmax(0,1fr)}
+  .home-content .gm-panel:not(:fullscreen) .gm-sidebar{height:auto}
+  .home-content .gm-panel:not(:fullscreen) .gm-villages{max-height:185px;flex:initial}
+  .home-content .hero-image{min-height:0}
+}

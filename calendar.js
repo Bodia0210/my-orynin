@@ -44,7 +44,92 @@
     if(withDate)node.append(E('div','cal-date-box',dateFmt(r.date,{day:'numeric',month:'short'})));
     node.append(details(r));return node;
   }
+  // Home sidebar: keep a complete month visible independently of the main page.
+  let miniOpenDate=null;
+  function mountMini(){
+    const panel=document.getElementById('calendar-mini');if(!panel||panel.dataset.ready)return;
+    panel.dataset.ready='1';
+    panel.setAttribute('aria-label',t('Календар громади','Community calendar'));
+    const now=D.today();
+    const s={y:Number(now.slice(0,4)),m:Number(now.slice(5,7)),selected:now,items:[],seq:0,available:null};
+    const heading=E('h2','mini-cal-heading',t('Календар','Calendar'));
+    const bar=E('div','mini-cal-bar'), monthLabel=E('div','mini-cal-month');
+    monthLabel.setAttribute('aria-live','polite');
+    const prev=B('‹',()=>change(s.y,s.m-1),'mini-cal-nav');
+    const next=B('›',()=>change(s.y,s.m+1),'mini-cal-nav');
+    prev.setAttribute('aria-label',t('Попередній місяць','Previous month'));
+    next.setAttribute('aria-label',t('Наступний місяць','Next month'));
+    const reset=B(t('Сьогодні','Today'),()=>{const d=D.today();change(Number(d.slice(0,4)),Number(d.slice(5,7)),d)},'mini-cal-today');
+    bar.append(prev,monthLabel,next);
+    const grid=E('div','mini-cal-grid');grid.setAttribute('aria-label',t('Дні місяця','Days of the month'));
+    const legend=E('div','mini-cal-legend');
+    for(const [cls,label] of [['weekend',t('Сб / Нд','Sat / Sun')],['holiday',t('Свята','Holidays')],['other',t('Інші дати','Other dates')]]){
+      const key=E('span','mini-cal-key mini-cal-key-'+cls);
+      key.append(E('i','mini-cal-dot'),document.createTextNode(label));legend.append(key);
+    }
+    const selected=E('div','mini-cal-selected'),dateLabel=E('strong','mini-cal-date'),list=E('div','mini-cal-events');
+    selected.setAttribute('aria-live','polite');
+    selected.append(dateLabel,list);
+    const note=E('p','mini-cal-note',t('Свята — не завжди неробочі дні.','Holidays are not always days off.'));
+    const status=E('p','mini-cal-status');status.setAttribute('role','status');
+    const actions=E('div','mini-cal-actions'),open=A(t('Увесь календар →','Full calendar →'),'#events','mini-cal-open');
+    open.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)miniOpenDate=s.selected;});
+    actions.append(reset,open);
+    panel.append(heading,bar,grid,legend,selected,actions,note,status);
+    function draw(focusDay=false){
+      if(!panel.isConnected)return;
+      const start=monthStart(s.y,s.m),end=monthEnd(s.y,s.m);
+      const label=dateFmt(start,{month:'long',year:'numeric'});
+      monthLabel.textContent=label.charAt(0).toUpperCase()+label.slice(1);
+      prev.disabled=s.y===2026&&s.m===1;next.disabled=s.y===2099&&s.m===12;
+      const restore=focusDay||grid.contains(document.activeElement);
+      const items=eventRows(start,end,s.items);
+      grid.replaceChildren();
+      const weekdays=en?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+      weekdays.forEach((w,i)=>grid.append(E('span','mini-cal-weekday'+(i>=5?' weekend':''),w)));
+      const blank=()=>{const b=E('span','mini-cal-blank');b.setAttribute('aria-hidden','true');grid.append(b)};
+      const skip=(new Date(start+'T00:00:00Z').getUTCDay()+6)%7;
+      for(let i=0;i<skip;i++)blank();
+      for(const day of D.eachDay(start,end)){
+        const entries=items.filter(r=>r.date===day);
+        const b=B(String(Number(day.slice(8))),()=>{s.selected=day;draw(true)},'mini-cal-day'+(D.weekend(day)?' weekend':''));
+        b.setAttribute('aria-pressed',String(day===s.selected));
+        if(day===D.today())b.setAttribute('aria-current','date');
+        b.setAttribute('aria-label',dateFmt(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(entries.length?': '+entries.map(title).join('; '):''));
+        if(entries.length){
+          const marks=E('span','mini-cal-marks');marks.setAttribute('aria-hidden','true');
+          if(entries.some(r=>r.category==='holiday'))marks.append(E('i','mini-cal-dot mini-cal-holiday'));
+          if(entries.some(r=>r.category!=='holiday'))marks.append(E('i','mini-cal-dot mini-cal-other'));
+          b.append(marks);
+        }
+        grid.append(b);
+      }
+      while((grid.children.length-7)%7!==0)blank();
+      dateLabel.textContent=dateFmt(s.selected,{weekday:'long',day:'numeric',month:'long'});
+      list.replaceChildren();
+      const entries=items.filter(r=>r.date===s.selected);
+      if(entries.length){
+        for(const r of entries.slice(0,2))list.append(E('p','mini-cal-entry cal-'+r.category,title(r)));
+        if(entries.length>2)list.append(E('p','mini-cal-overflow',t('Ще подій: ','More dates: ')+(entries.length-2)));
+      }else{
+        list.append(E('p','',D.weekend(s.selected)?t('Звичайний вихідний','Usual weekend'):t('Немає зазначених подій.','No listed events.')));
+      }
+      status.textContent=s.available===false?t('Місцеві події поки недоступні.','Local events currently unavailable.'): '';
+      if(restore)grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    }
+    function change(y,m,day){
+      const first=D.utc(y,m,1),year=first.getUTCFullYear();
+      if(year<2026||year>2099)return;
+      s.y=year;s.m=first.getUTCMonth()+1;s.selected=day||D.iso(first);s.items=[];s.available=null;
+      const token=++s.seq,start=monthStart(s.y,s.m),end=monthEnd(s.y,s.m);
+      draw();
+      publicList(start,end).then(data=>{if(panel.isConnected&&token===s.seq){s.items=data.items;s.available=true;draw();}})
+        .catch(()=>{if(panel.isConnected&&token===s.seq){s.available=false;draw();}});
+    }
+    change(s.y,s.m,now);
+  }
   function mountHome(){
+    mountMini();
     const root=document.getElementById('calendar-home');if(!root||root.dataset.ready)return;
     root.dataset.ready='1';
     const h=E('div','section-heading'), labels=E('div');labels.append(E('h2','',t('Найближчі події','Upcoming dates')),E('p','',t('Свята, пам’ятні дати та заходи громади.','Holidays, commemorations and community events.')));
@@ -191,7 +276,7 @@
   }
   function mount(){
     const next=document.getElementById('community-calendar');if(!next||next===root)return;root=next;
-    const today=D.today();
+    const today=miniOpenDate||D.today();miniOpenDate=null;
     const s=state={y:Number(today.slice(0,4)),m:Number(today.slice(5,7)),selected:today,items:[],category:'all',village:'all',seq:0,available:false};
     const head=E('div','page-head'), text=E('div');text.append(E('h1','',t('Календар громади','Community calendar')),E('p','',t('Свята, вихідні та події всіх 17 сіл. Дати й час — за Києвом.','Holidays, weekends and events across all 17 villages. Dates and times use Kyiv time.')));
     s.accountBar=E('div','cal-actions');head.append(text,s.accountBar);
