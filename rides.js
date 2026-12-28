@@ -38,6 +38,34 @@ function booking(s,r,card){
  card.append(form);seats.focus();
  form.onsubmit=async ev=>{ev.preventDefault();if(s.busy)return;s.busy=true;submit.disabled=true;try{await rpc(s,'orynin_ride_reserve',{p_id:r.id,p_seats:Number(seats.value),p_contact:contact.value.trim()});await refresh(s);window.OryninAnnouncements?.refresh()}catch(e){status.textContent=message(e)}finally{s.busy=false;submit.disabled=false}};
 }
+function manageSeats(s,r,card){
+ if(card.querySelector('.ride-manual-form'))return;
+ const online=Number(r.online_reserved),manual=Number(r.manual_reserved),capacity=Number(r.capacity),max=capacity-online;
+ if(!Number.isInteger(online)||!Number.isInteger(manual)||max<manual||manual<0)return;
+ const f=E('form','mk-form ride-manual-form');
+ f.append(E('h4','',t('Керування місцями','Manage seats')),E('p','mk-help',t('Місткість авто: ','Total seats: ')+capacity+' · '+t('Заброньовано на сайті: ','Reserved online: ')+online));
+ const choice=S(Array.from({length:max+1},(_,i)=>[String(i),String(i)]),String(manual));
+ const availability=E('p','mk-area');const show=()=>{availability.textContent=t('Після збереження вільно: ','Available after saving: ')+(max-Number(choice.value))+' / '+capacity};
+ choice.addEventListener('change',show);show();
+ const status=E('p','mk-alert');status.setAttribute('role','status');
+ const save=E('button','mk-btn primary',t('Зберегти місця','Save seats'));save.type='submit';
+ const cancel=B(t('Скасувати','Cancel'),()=>f.remove());const acts=E('div','mk-actions');acts.append(save,cancel);
+ f.append(F(t('Зайнято за телефонною / особистою домовленістю','Reserved by phone / in person'),choice),E('p','mk-help',t('Не враховуйте тут пасажирів, які вже забронювали місця на сайті. Якщо домовленість скасовано, зменшіть це число.','Do not count passengers who already reserved on the site. Reduce this number if an offline reservation is cancelled.')),availability,status,acts);
+ card.append(f);choice.focus();
+ f.onsubmit=async ev=>{
+   ev.preventDefault();if(s.busy)return;s.busy=true;save.disabled=cancel.disabled=true;choice.disabled=true;
+   try{
+     await rpc(s,'orynin_ride_set_manual',{p_id:r.id,p_count:Number(choice.value),p_expected:manual});
+     if(live(s)){await refresh(s);window.OryninAnnouncements?.refresh();s.status.textContent=t('Кількість місць оновлено.','Seat availability updated.')}
+   }catch(e){
+     if(live(s)){
+       if(/Seat count changed|Not enough seats|Ride unavailable/i.test(e?.message||'')){
+         await refresh(s);s.status.textContent=t('Кількість місць змінилася. Перевірте новий залишок і повторіть дію.','Seat availability has changed. Check the new count and try again.');
+       }else status.textContent=message(e);
+     }
+   }finally{s.busy=false;save.disabled=cancel.disabled=choice.disabled=false}
+ };
+}
 function card(s,r){
  const x=E('article','mk-card');x.id='ride-'+r.id;
  const tags=E('div','mk-card-meta');tags.append(E('span','mk-category',r.kind==='offer'?offer:request),E('span','mk-status',({published:t('Актуально','Active'),withdrawn:t('Скасовано','Cancelled'),hidden:t('Приховано','Hidden'),expired:t('Поїздка минула','Past trip')})[r.status]||r.status));
@@ -50,6 +78,12 @@ function card(s,r){
  const acts=E('div','mk-actions'),open=r.status==='published'&&new Date(r.departure_at)>new Date();
  if(s.accountData.can_publish&&!r.is_mine&&open&&r.kind==='offer'&&r.available>0&&r.my_booking?.status!=='reserved')acts.append(B(t('Забронювати місце','Reserve a seat'),()=>{if(!x.querySelector('form'))booking(s,r,x)},'mk-btn primary'));
  if(r.my_booking?.status==='reserved'){x.append(E('p','mk-area',t('Ви забронювали місць: ','You reserved seats: ')+r.my_booking.seats));acts.append(B(t('Скасувати бронювання','Cancel reservation'),()=>action(s,'orynin_ride_cancel_booking',{p_id:r.my_booking.id},t('Скасувати бронювання?','Cancel this reservation?')),'mk-btn danger'))}
+ if(r.is_mine&&s.accountData.can_publish&&open&&r.kind==='offer'){
+   if(Number.isInteger(r.manual_reserved)&&Number.isInteger(r.online_reserved)){
+     x.append(E('p','ride-seat-summary',t('Заброньовано на сайті: ','Reserved online: ')+r.online_reserved+' · '+t('За домовленістю: ','Reserved offline: ')+r.manual_reserved));
+     acts.append(B(t('Керувати місцями','Manage seats'),()=>manageSeats(s,r,x),'mk-btn primary'));
+   }else x.append(E('p','mk-help',t('Ручне керування місцями стане доступним після оновлення бази.','Manual seat management will be available after the database update.')));
+ }
  if(r.is_mine&&open)acts.append(B(t('Скасувати поїздку','Cancel trip'),()=>action(s,'orynin_ride_status',{p_id:r.id,p_action:'withdraw'},t('Скасувати поїздку? Повідомте заброньованих пасажирів.','Cancel this trip? Please notify booked passengers.')),'mk-btn danger'));
  if(s.accountData.is_admin&&s.scope==='moderation'){
  if(open)acts.append(B(t('Приховати','Hide'),()=>action(s,'orynin_ride_status',{p_id:r.id,p_action:'hide'},t('Приховати поїздку?','Hide trip?')),'mk-btn danger'));
