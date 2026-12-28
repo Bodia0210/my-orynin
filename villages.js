@@ -41,9 +41,9 @@
   const officialLinks=()=>'<div class="daily-links">'+ext(news,t('Офіційні новини','Official news'))+ext(contacts,t('Контакти ради','Council contacts'))+ext(elders,t('Старостинські округи','Village districts'))+'</div>';
   function homePanel(){
     const f=favourite();
-    return '<section class="community-hub" data-no-translate aria-labelledby="community-hub-title"><div class="hub-head"><div><h2 id="community-hub-title">'+t('Наша громада','Our community')+'</h2><p>'+t('Знайдіть своє село. Познайомтеся із сусідами.','Find your village and connect with your neighbours.')+'</p></div><div class="hub-actions"><a class="btn secondary small" href="#villages">'+t('Усі 17 сіл →','All 17 villages →')+'</a><button class="btn secondary small" data-village-share="home">'+t('Поділитися','Share')+'</button></div></div>'+
+    return '<aside class="community-hub home-village-directory" data-no-translate aria-labelledby="community-hub-title"><div class="hub-head"><div><h2 id="community-hub-title">'+t('Наша громада','Our community')+'</h2><p>'+t('Знайдіть своє село','Find your village')+'</p></div><button type="button" class="btn secondary home-village-toggle" aria-expanded="false" aria-controls="home-village-body">'+t('Показати всі 17 сіл','Show all 17 villages')+'</button></div><div class="home-village-body" id="home-village-body">'+
       (f?'<div class="hub-favourite"><a href="'+url(f)+'">'+t('Моє село: ','My village: ')+esc(name(f))+' →</a></div>':'')+
-      '<div class="village-grid compact">'+villages.map(tile).join('')+'</div><p class="hub-help" id="village-share-status" role="status"></p></section>';
+      '<nav class="village-grid compact" aria-label="'+t('Села громади','Community villages')+'">'+villages.map(tile).join('')+'</nav><div class="hub-actions"><a class="btn secondary small" href="#villages">'+t('Усі 17 сіл →','All 17 villages →')+'</a><button type="button" class="btn secondary small" data-village-share="home">'+t('Поділитися','Share')+'</button></div><p class="hub-help" id="village-share-status" role="status"></p></div></aside>';
   }
   function dailyPanel(){
     return '<section class="daily-panel" data-no-translate aria-label="'+t('Щодня корисне','Daily essentials')+'"><div class="daily-main"><h3>'+t('Корисно сьогодні','Useful today')+'</h3>'+officialLinks()+'</div><div class="daily-chat"><a class="btn" href="chat.html?lang='+lang()+'">'+t('Загальний чат громади →','Community chat →')+'</a></div></section>';
@@ -60,7 +60,30 @@
       '<div class="community-source">'+t('Код КАТОТТГ: ','Official settlement code: ')+esc(v.code)+' · '+ext(source,t('Джерело','Source'))+' · '+ext(source2,t('Повний перелік (продовження)','Directory (continued)'))+'</div></div>';
   }
   function render(){const v=selected();return v?villagePage(v):directory();}
+  let homeOffsetsBound=false;
+  function syncHeaderOffset(){
+    const header=document.querySelector('.topbar');
+    if(header)document.documentElement.style.setProperty('--home-sticky-top',Math.ceil(header.getBoundingClientRect().height+14)+'px');
+  }
+  function mountHomeDirectory(){
+    const directory=document.querySelector('.home-village-directory');
+    if(!directory)return;
+    const toggle=directory.querySelector('.home-village-toggle');
+    toggle.addEventListener('click',()=>{
+      const open=directory.classList.toggle('is-expanded');
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.textContent=open?t('Згорнути список сіл','Collapse village list'):t('Показати всі 17 сіл','Show all 17 villages');
+    });
+    syncHeaderOffset();
+    if(!homeOffsetsBound){
+      homeOffsetsBound=true;
+      const header=document.querySelector('.topbar');
+      if(header&&'ResizeObserver' in window)new ResizeObserver(syncHeaderOffset).observe(header);
+      window.addEventListener('resize',syncHeaderOffset,{passive:true});
+    }
+  }
   function mount(){
+    mountHomeDirectory();
     const input=document.getElementById('village-search');
     if(!input)return;
     const normalize=s=>s.normalize('NFKC').toLocaleLowerCase().replace(/[’'ʼ\-\s]/g,'');
