@@ -22,3 +22,18 @@
 .mk-status{background:#f1ead9;color:#745925}.mk-price{font-size:19px;font-weight:750;color:#2b6147}.mk-area{font-weight:700;font-size:15px;background:#f0f3ea;padding:10px;border-radius:7px;margin:12px 0}.mk-body,.mk-contact{white-space:pre-wrap;line-height:1.55}.mk-contact{font-weight:600}.mk-note{margin:18px 0}.mk-editor:empty{display:none}
 @media(max-width:800px){.mk-filters{grid-template-columns:1fr 1fr}.mk-checkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.mk-filters,.mk-form-row,.mk-list,.mk-checkgrid{grid-template-columns:1fr}.mk-form,.mk-card,.mk-filters{padding:13px}.mk-account .mk-btn{width:100%}.mk-btn{min-height:46px}.mk-tabs{gap:6px}.mk-tab{flex:1 1 auto}.mk-form h2{font-size:23px}}
+
+/* Validity and photos. */
+.mk-valid{font-weight:700;font-size:15px;line-height:1.45;color:#284f3a;margin:10px 0}.mk-planned{background:#f1ead9;color:#785d20}
+.mk-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;min-width:0}
+.mk-gallery[data-count="1"]{grid-template-columns:1fr}.mk-gallery[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mk-gallery>.mk-help,.mk-gallery>.mk-btn{grid-column:1/-1}
+.mk-photo-open{display:block;padding:0;border:1px solid #d2d9cf;border-radius:8px;cursor:zoom-in;background:#eeeee7;overflow:hidden;aspect-ratio:1/1;min-width:0}
+.mk-gallery[data-count="1"] .mk-photo-open{aspect-ratio:16/10}.mk-photo-open img{display:block;width:100%;height:100%;object-fit:cover}
+.mk-photo-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.mk-photo-preview{display:flex;flex-direction:column;gap:7px;min-width:0}.mk-photo-preview img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #d1d8cc}
+.mk-photo-preview .mk-btn{width:100%;padding:8px;min-height:42px}
+.mk-photo-dialog{max-width:min(94vw,1000px);max-height:92vh;width:auto;padding:12px;border:1px solid #d5dbcf;border-radius:13px;background:#fffdf8;color:#173c30;overflow:auto;text-align:right}
+.mk-photo-dialog::backdrop{background:rgba(0,0,0,.76)}.mk-photo-dialog img{display:block;max-width:100%;max-height:76vh;object-fit:contain;margin:8px auto 0;border-radius:6px}
+.mk-photo-field input[type=file]{padding:8px!important}
+@media(max-width:520px){.mk-photo-previews{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-gallery{gap:6px}.mk-photo-dialog{padding:8px}}
