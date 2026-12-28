@@ -276,7 +276,7 @@
   }
   function mount(){
     const next=document.getElementById('community-calendar');if(!next||next===root)return;root=next;
-    const today=miniOpenDate||D.today();miniOpenDate=null;
+    const requested=location.hash.match(/^#events\/day\/(\d{4}-\d{2}-\d{2})$/)?.[1];const today=(requested&&!isNaN(Date.parse(requested+'T00:00:00Z'))?requested:null)||miniOpenDate||D.today();miniOpenDate=null;
     const s=state={y:Number(today.slice(0,4)),m:Number(today.slice(5,7)),selected:today,items:[],category:'all',village:'all',seq:0,available:false};
     const head=E('div','page-head'), text=E('div');text.append(E('h1','',t('Календар громади','Community calendar')),E('p','',t('Свята, вихідні та події всіх 17 сіл. Дати й час — за Києвом.','Holidays, weekends and events across all 17 villages. Dates and times use Kyiv time.')));
     s.accountBar=E('div','cal-actions');head.append(text,s.accountBar);

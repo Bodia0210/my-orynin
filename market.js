@@ -234,7 +234,7 @@ function editor(s,r){
    s.busy=true;form.inert=true;submit.disabled=true;cancel.disabled=true;formStatus.textContent=t('Збереження…','Saving…');
    try{
      const {error}=await s.client.rpc(r?'orynin_market_edit_v2':'orynin_market_create_v2',r?{...args,p_id:r.id,p_expected:r.version}:{...args,p_client_key:key});
-     if(error)throw error;
+     if(error)throw error;window.OryninAnnouncements?.refresh();
      if(live(s)){s.editor.replaceChildren();s.scope='mine';s.category.value='all';s.village.value='all';s.query.value='';await refresh(s,0,r?t('Зміни збережено.','Changes saved.'):t('Оголошення опубліковано.','Listing published.'))}
    }catch(err){formStatus.textContent=errorText(err)}
    finally{s.busy=false;form.inert=false;submit.disabled=false;cancel.disabled=false}
@@ -250,7 +250,7 @@ function mount(){
  const filters=E('form','mk-filters');
  s.category=select([['all',t('Усі категорії','All categories')],...Object.entries(cats)],'all');
  s.village=select([['all',t('Усі села','All villages')],...V.map(v=>[v.id,v[lang]])],'all');
- s.query=input(120);s.query.placeholder=t('Наприклад, мед','For example, honey');
+ s.query=input(120);if(location.hash.startsWith('#market/search/')){try{s.query.value=decodeURIComponent(location.hash.slice(15)).slice(0,120)}catch{}}s.query.placeholder=t('Наприклад, мед','For example, honey');
  const search=E('button','mk-btn',t('Знайти','Search'));search.type='submit';
  filters.append(field(t('Село','Village'),s.village),field(t('Категорія','Category'),s.category),field(t('Пошук','Search'),s.query),search);
  filters.addEventListener('submit',e=>{e.preventDefault();refresh(s,0)});s.category.addEventListener('change',()=>refresh(s,0));s.village.addEventListener('change',()=>refresh(s,0));

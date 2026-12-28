@@ -36,6 +36,7 @@
   "Історія": "History",
   "Спільнота": "Community",
   "Ринок": "Marketplace",
+  "Попутник": "Ride share",
   "Освіта": "Education",
   "Ініціативи": "Initiatives",
   "Події": "Events",
