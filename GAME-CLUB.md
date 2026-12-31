@@ -1,0 +1,59 @@
+# Game club — stage 1
+
+This is an isolated development branch. Do not merge or deploy until the SQL
+migration and a real two-account test have been reviewed. It introduces no
+separate identity provider, accounts or Google OAuth redirect.
+
+## What is implemented
+
+- Standalone Ukrainian/English games page linked from desktop/mobile home and chat.
+- Existing Supabase session and approved profile, with explicit opt-in to a
+  separate public representation setting (nickname and one of the existing 17
+  village IDs). Residence/email are never returned by game RPCs.
+- One daily number sequence, three attempts per Kyiv calendar day, one awarded
+  point per account/day. The server validates answers; browsers cannot write
+  raw results or change their scores.
+- Separate player and village rankings, daily/weekly/monthly/yearly/all-time.
+  Ties share ranks. Village totals, number of scoring players and average are
+  displayed. Player table shows top 100, plus own rank.
+- First scored point locks represented village; later withdrawal hides the
+  player and their village contribution, while retaining award history.
+  These policies are proposed stage-one defaults and can be revisited before launch.
+- This is casual entertainment, not a tamper-proof tournament. A simple
+  sequence is easy to solve, and multiple independently verified accounts
+  cannot be exhaustively detected. Do not use these scores for prizes.
+- Online matches, chess, checkers, crosswords, puzzles and other games are future work.
+
+## Before release
+
+1. Confirm a backup/snapshot and a test environment for the existing Supabase
+   database. Verify the current community migrations and schema there.
+2. Apply `supabase/migrations/20261231140000_game_club.sql` in the test project
+   as the migration/admin role. It is a transaction and must be applied only once.
+   Use a separate test config rather than production data.
+3. Serve the test branch over HTTP(S). The same origin is required for sharing
+   the auth session; a different preview origin will require sign-in on that
+   origin (Google redirect allowlist may require adjustment in the test project).
+4. Verify:
+   - Signed-out, unapproved, and suspended users cannot access the club RPCs.
+   - Sign in once in chat, visit game club, and confirm the existing display
+     name and empty represented-village selection. No automatic publishing.
+   - Join as two test accounts in different villages. Submit wrong answers;
+     verify three-attempt limit. Submit a correct answer; verify one point
+     appears in both rankings. Retry from multiple tabs; verify no extra award.
+   - A different date is rejected; confirm Kyiv day rollover, period filters,
+     zero-result villages, ties, and leaderboard updates across accounts.
+   - Check invalid village/name, direct table denial for both browser roles,
+     attempted village changes after scoring, withdrawal/rejoin and suspension.
+   - Check desktop/phone layout, English/Ukrainian and all navigation links.
+5. Review the proposed privacy/terms changes and user-facing scoring rules.
+   Apply migration to production only after successful tests and approval, then
+   merge/publish. No home server migration is required for this stage.
+
+## Local checks
+
+Run `node --check games.js`, `node --check chat.js`, `node --check i18n.js`,
+and `node --check villages.js`. Browser regression scenario:
+`node tests/game-club-ui.cjs` (requires Playwright and installed Chromium).
+The browser scenario uses a mock adapter; it cannot prove PostgreSQL security
+or concurrency. Actual migration and real-account testing are mandatory.

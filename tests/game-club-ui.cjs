@@ -1,0 +1,90 @@
+// Browser smoke test using a mocked Supabase adapter, NOT a live database test.
+// Run from the repo root with playwright installed: node tests/game-club-ui.cjs
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  const file=path.resolve(root,'.'+pathname);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end()}
+  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'})[path.extname(file)]||'text/plain');
+  fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+  const errors=[];
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+    await page.addInitScript(()=>{
+      const config=JSON.parse(sessionStorage.getItem('mock')||'{"member":"signed-out"}');
+      const ids=['orynin','adamivka','dobrovillia','zalissia-pershe','kadyivtsi','kizia','niverka','novovolodymyrivka','paraivka','pidpylippia','podoliany','pryvorottia','ripyntsi','surzha','teklivka','chornokozyntsi','shustivtsi'];
+      const daily={day:'2026-12-31',numbers:[11,15,19,23],attempts:0,solved:false};
+      let state=JSON.parse(sessionStorage.getItem('mock-state')||'null')||{settings:null,daily};
+      const save=()=>sessionStorage.setItem('mock-state',JSON.stringify(state));
+      const clone=x=>JSON.parse(JSON.stringify(x));
+      window.supabase={createClient:(url,key,opts)=>{
+        if(opts.auth.storageKey!=='orynin-community-auth-v1')throw Error('Different auth storage');
+        return {auth:{getSession:async()=>({data:{session:config.member==='signed-out'?null:{user:{id:'mock-user'}}}}),onAuthStateChange:()=>{}},
+        from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{id:'mock-user',display_name:'Богдан',membership:config.member}})})})}),
+        rpc:async(name,args)=>{
+          if(config.member!=='approved'||config.fail)return {error:{message:'mock denied'}};
+          if(name==='orynin_club_state')return {data:clone(state)};
+          if(name==='orynin_club_join'){state.settings={name:args.p_name,village:args.p_village,visible:true,village_locked:state.daily.solved};save();return {data:clone(state)}}
+          if(name==='orynin_club_withdraw'){state.settings.visible=false;save();return {data:clone(state)}}
+          if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved){state.daily.attempts++;result=args.p_answer===27?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.settings.village_locked=true}save()}return {data:{result,state:clone(state)}}}
+          if(name==='orynin_club_rankings'){
+            const p=state.daily.solved&&state.settings?.visible?1:0;
+            return {data:{my_rank:p?1:null,players:p?[{rank:1,name:state.settings.name,village:state.settings.village,points:1,games:1}]:[],villages:ids.map(id=>{const score=p&&id===state.settings?.village?1:0;return {rank:score?1:null,village:id,points:score,players:score,average:score}})}}
+          }
+          throw Error(name);
+        }};
+      }};
+    });
+    const url='http://127.0.0.1:'+server.address().port+'/games.html';
+    await page.goto(url);
+    await page.locator('#login').waitFor({state:'visible'});
+    assert.equal(await page.locator('#club').isVisible(),false);
+    await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'pending'})));
+    await page.reload();await page.locator('#login').waitFor({state:'visible'});assert.match(await page.locator('#gate-message').innerText(),/завершити/);
+    await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'approved',fail:true})));
+    await page.reload();await page.locator('#retry').waitFor({state:'visible'});assert.equal(await page.locator('#club').isVisible(),false);
+    await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'approved'})));
+    await page.reload();await page.locator('#club').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelectorAll('#village-rows tr').length===17);
+    assert.equal(await page.locator('#nickname').inputValue(),'Богдан');
+    assert.equal(await page.locator('#village').inputValue(),'');
+    assert.equal(await page.locator('#village option').count(),18);
+    assert.equal(await page.locator('#answer').isDisabled(),true);
+    await page.locator('#village').selectOption('orynin');
+    await page.locator('#consent').check();
+    await page.locator('#settings button[type=submit]').click();
+    await page.locator('#answer').fill('26');await page.locator('#answer-form button').click();
+    await page.waitForFunction(()=>document.querySelector('#game-status').textContent.includes('Не зовсім'));
+    await page.locator('#answer').fill('27');await page.locator('#answer-form button').click();
+    await page.waitForFunction(()=>document.querySelector('#player-rows').textContent.includes('Богдан'));
+    assert.equal(await page.locator('#answer').isDisabled(),true);
+    assert.equal(await page.locator('#village').isDisabled(),true);
+    assert.equal(await page.locator('#player-rows tr').count(),1);
+    await page.locator('#period').selectOption('month');
+    await page.waitForFunction(()=>document.querySelector('#player-rows').children.length===1);
+    await page.reload();await page.locator('#club').waitFor({state:'visible'});
+    assert.equal(await page.locator('#answer').isDisabled(),true);
+    await page.waitForFunction(()=>document.querySelectorAll('#village-rows tr').length===17);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    if(process.env.CLUB_SCREENSHOT)await page.screenshot({path:process.env.CLUB_SCREENSHOT,fullPage:true});
+    await page.goto(url+'?lang=en');await page.locator('#club').waitFor({state:'visible'});
+    assert.equal(await page.locator('h1').innerText(),'Game club');
+    assert.equal(await page.locator('#answer').isDisabled(),true);
+    page.once('dialog',d=>d.accept());await page.locator('#withdraw').click();
+    await page.waitForFunction(()=>document.querySelector('#players-empty').hidden===false);
+    assert.equal(await page.locator('#answer').isDisabled(),true);
+    assert.deepEqual(errors,[]);
+    console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language and mobile width (mock database).');
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});

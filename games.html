@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Ігровий клуб · Мій Оринін</title>
+<link rel="stylesheet" href="games.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+<script defer src="chat-config.js?v=4"></script>
+<script defer src="villages.js?v=8"></script>
+<script defer src="games.js?v=1"></script>
+</head>
+<body>
+<header><div class="nav">
+<a class="brand" href="index.html#home" data-local><img src="assets/orynin-flag.svg" alt="" width="48" height="32"><span data-t="brand">Мій Оринін</span></a>
+<nav aria-label="Navigation"><a href="index.html#home" data-local data-t="home">Головна</a><a href="chat.html" data-local data-t="chat">Чат</a></nav>
+<div class="language" aria-label="Language"><button data-lang="uk" type="button">UA</button><button data-lang="en" type="button">EN</button></div>
+</div></header>
+<main>
+<section class="hero"><div><h1 data-t="title">Ігровий клуб</h1><p data-t="intro">Грайте, тренуйте розум і представляйте своє село. 17 сіл — одна громада.</p></div><span class="hero-mark" aria-hidden="true">♟</span></section>
+<section class="card" id="gate"><h2 data-t="account">Ваш обліковий запис</h2><p id="gate-message" role="status" data-t="loading">Завантаження…</p><a id="login" class="button" href="chat.html" data-local data-t="signin" hidden>Увійти до спільноти</a><button id="retry" type="button" data-t="retry" hidden>Спробувати ще раз</button></section>
+<div id="club" hidden>
+<section class="card"><h2 data-t="represent">Моє представництво</h2><p id="account-name"></p>
+<form id="settings">
+<div class="form-grid"><label><span data-t="nickname">Ім’я або нікнейм для рейтингу</span><input id="nickname" minlength="2" maxlength="40" required autocomplete="nickname"></label><label><span data-t="village">Село, яке ви представляєте</span><select id="village" required></select></label></div>
+<p class="muted" id="lock-message" data-t="lock" hidden>Після першого заробленого бала село закріплюється за вами.</p>
+<label class="consent"><input type="checkbox" id="consent" required><span data-t="consent">Погоджуюся показувати моє ігрове ім’я, обране село та результати іншим зареєстрованим учасникам.</span></label>
+<div class="actions"><button class="primary" type="submit" data-t="save">Зберегти участь</button><button type="button" id="withdraw" data-t="withdraw" hidden>Приховати участь</button></div>
+<p id="settings-status" role="status"></p>
+</form></section>
+<section class="card game"><h2 data-t="daily">Загадка дня</h2><p data-t="dailyIntro">Знайдіть наступне число. Правильна відповідь приносить 1 бал вам і вашому селу. До трьох спроб на день.</p>
+<div class="numbers" id="numbers" aria-label="Number sequence"></div>
+<form id="answer-form"><label for="answer" data-t="nextNumber">Наступне число</label><div class="actions"><input id="answer" type="number" min="0" max="999" step="1" inputmode="numeric" required><button class="primary" type="submit" data-t="answer">Відповісти</button></div></form>
+<p id="game-status" role="status"></p><p class="muted" id="game-day"></p></section>
+<section class="ranking-head"><h2 data-t="rankings">Рейтинги</h2><div class="actions"><label for="period" data-t="period">Період</label><select id="period"><option value="day" data-t="day">Сьогодні</option><option value="week" data-t="week">Тиждень</option><option value="month" data-t="month">Місяць</option><option value="year" data-t="year">Рік</option><option value="all" data-t="all" selected>За весь час</option></select><button id="refresh" type="button" data-t="refresh">Оновити</button></div></section>
+<p id="ranking-status" role="status"></p>
+<div class="rank-grid">
+<section class="card ranking"><h3 data-t="players">Рейтинг гравців</h3><p id="my-rank" class="muted"></p><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">#</th><th scope="col" data-t="name">Ім’я</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="games">Ігри</th></tr></thead><tbody id="player-rows"></tbody></table></div><p id="players-empty" data-t="empty" hidden>Поки що немає результатів.</p><p class="muted" data-t="top100">До 100 найкращих гравців за вибраний період.</p></section>
+<section class="card ranking"><h3 data-t="villages">Рейтинг сіл</h3><div class="scroll" tabindex="0"><table><thead><tr><th scope="col">#</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="playersShort">Гравці</th><th scope="col" data-t="average">Середнє</th></tr></thead><tbody id="village-rows"></tbody></table></div><p class="muted" data-t="villageRule">Бали — сума результатів учасників; середнє показано для порівняння сіл різного розміру.</p></section>
+</div></div>
+<section class="card future"><h2 data-t="coming">Наступні ігри</h2><p data-t="comingList">Шахи · шашки · кросворди · пазли · гра з падаючими блоками. Спільні онлайн-партії додамо на наступних етапах.</p></section>
+</main>
+<footer><span data-t="independent">Незалежна громадська ініціатива</span><a href="privacy.html" data-local data-t="privacy">Конфіденційність</a><a href="terms.html" data-local data-t="terms">Правила</a></footer>
+</body></html>
