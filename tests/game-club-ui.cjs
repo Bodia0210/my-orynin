@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
     await page.addInitScript(()=>{
       const config=JSON.parse(sessionStorage.getItem('mock')||'{"member":"signed-out"}');
       const ids=['orynin','adamivka','dobrovillia','zalissia-pershe','kadyivtsi','kizia','niverka','novovolodymyrivka','paraivka','pidpylippia','podoliany','pryvorottia','ripyntsi','surzha','teklivka','chornokozyntsi','shustivtsi'];
-      const daily={day:'2026-12-31',numbers:[11,15,19,23],attempts:0,solved:false};
+      const daily={day:'2026-12-31',puzzles:{easy:[11,15,19,23],medium:[12,16,29,33],hard:[20,25,33,44]},attempts:0,solved:false};
       let state=JSON.parse(sessionStorage.getItem('mock-state')||'null')||{settings:null,daily};
       const save=()=>sessionStorage.setItem('mock-state',JSON.stringify(state));
       const clone=x=>JSON.parse(JSON.stringify(x));
@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
           if(name==='orynin_club_state')return {data:clone(state)};
           if(name==='orynin_club_join'){state.settings={name:args.p_name,village:args.p_village,visible:true,village_locked:state.daily.solved};save();return {data:clone(state)}}
           if(name==='orynin_club_withdraw'){state.settings.visible=false;save();return {data:clone(state)}}
-          if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved){state.daily.attempts++;result=args.p_answer===27?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.settings.village_locked=true}save()}return {data:{result,state:clone(state)}}}
+          if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved&&state.daily.attempts<3){state.daily.attempts++;result=args.p_answer===({easy:27,medium:46,hard:58})[args.p_difficulty]?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.settings.village_locked=true}save()}else if(!state.daily.solved)result='no_attempts';return {data:{result,state:clone(state)}}}
           if(name==='orynin_club_rankings'){
             const p=state.daily.solved&&state.settings?.visible?1:0;
             return {data:{my_rank:p?1:null,players:p?[{rank:1,name:state.settings.name,village:state.settings.village,points:1,games:1}]:[],villages:ids.map(id=>{const score=p&&id===state.settings?.village?1:0;return {rank:score?1:null,village:id,points:score,players:score,average:score}})}}
@@ -64,27 +64,39 @@ const server=http.createServer((req,res)=>{
     await page.locator('#village').selectOption('orynin');
     await page.locator('#consent').check();
     await page.locator('#settings button[type=submit]').click();
+    await page.locator('input[name=level][value=medium]').check();
+    assert.match(await page.locator('#numbers').innerText(),/29/);
     await page.locator('#answer').fill('26');await page.locator('#answer-form button').click();
     await page.waitForFunction(()=>document.querySelector('#game-status').textContent.includes('Не зовсім'));
-    await page.locator('#answer').fill('27');await page.locator('#answer-form button').click();
+    await page.locator('input[name=level][value=hard]').check();
+    assert.match(await page.locator('#numbers').innerText(),/44/);
+    assert.match(await page.locator('#game-status').innerText(),/2/);
+    await page.locator('#answer').fill('58');await page.locator('#answer-form button').click();
     await page.waitForFunction(()=>document.querySelector('#player-rows').textContent.includes('Богдан'));
     assert.equal(await page.locator('#answer').isDisabled(),true);
     assert.equal(await page.locator('#village').isDisabled(),true);
+    assert.equal(await page.locator('input[name=level][value=easy]').isDisabled(),true);
     assert.equal(await page.locator('#player-rows tr').count(),1);
     await page.locator('#period').selectOption('month');
     await page.waitForFunction(()=>document.querySelector('#player-rows').children.length===1);
     await page.reload();await page.locator('#club').waitFor({state:'visible'});
     assert.equal(await page.locator('#answer').isDisabled(),true);
     await page.waitForFunction(()=>document.querySelectorAll('#village-rows tr').length===17);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    for(const width of [320,390,640,768,1024,1440]){
+      await page.setViewportSize({width,height:840});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'page overflow at '+width);
+      assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('.scroll')).every(el=>el.scrollWidth<=el.clientWidth+1)),true,'ranking overflow at '+width);
+      assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('.level')).every(el=>el.getBoundingClientRect().height>=48)),true,'small difficulty control at '+width);
+    }
+    await page.setViewportSize({width:390,height:844});
     if(process.env.CLUB_SCREENSHOT)await page.screenshot({path:process.env.CLUB_SCREENSHOT,fullPage:true});
     await page.goto(url+'?lang=en');await page.locator('#club').waitFor({state:'visible'});
     assert.equal(await page.locator('h1').innerText(),'Game club');
     assert.equal(await page.locator('#answer').isDisabled(),true);
-    page.once('dialog',d=>d.accept());await page.locator('#withdraw').click();
+    await page.locator('#representation summary').click();page.once('dialog',d=>d.accept());await page.locator('#withdraw').click();
     await page.waitForFunction(()=>document.querySelector('#players-empty').hidden===false);
     assert.equal(await page.locator('#answer').isDisabled(),true);
     assert.deepEqual(errors,[]);
-    console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language and mobile width (mock database).');
+    console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language, shared attempts across difficulties, and mobile/tablet widths (mock database).');
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

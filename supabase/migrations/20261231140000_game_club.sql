@@ -41,6 +41,7 @@ create table orynin_private.club_results (
   round_id text not null,
   village_id text not null references orynin_private.club_villages(id),
   played_on date not null,
+  difficulty text not null check (difficulty in ('easy','medium','hard')),
   half_points smallint not null check (half_points between 0 and 2),
   awarded_at timestamptz not null default now(),
   primary key(profile_id,game_key,round_id)
@@ -65,15 +66,28 @@ create function orynin_private.club_today()
 returns date language sql stable set search_path='' as $$
   select (now() at time zone 'Europe/Kyiv')::date;
 $$;
--- Daily original arithmetic progression; only the question is returned via the RPC.
+-- Daily original number puzzles; only the questions are returned via the RPC.
 -- This is a casual puzzle, not a high-stakes or bot-proof competition.
-create function orynin_private.club_numbers(p_day date)
+create function orynin_private.club_numbers(p_day date,p_difficulty text)
 returns integer[] language sql immutable strict set search_path='' as $$
-  select array[a,a+d,a+2*d,a+3*d,a+4*d]
-  from (select 8+mod(p_day-date '2020-01-01',23) as a,
-               2+mod(p_day-date '2020-01-01',11) as d) s;
+  select case p_difficulty
+    -- Count by the same small number.
+    when 'easy' then array[a,a+d,a+2*d,a+3*d,a+4*d]
+    -- Alternate two different increments.
+    when 'medium' then array[b,b+e,b+e+f,b+2*e+f,b+2*e+2*f]
+    -- Increase the increment by another constant on each step.
+    when 'hard' then array[c,c+g,c+2*g+h,c+3*g+3*h,c+4*g+6*h]
+    else null end
+  from (select 2+mod(abs(p_day-date '2020-01-01'),9) as a,
+               2+mod(abs(p_day-date '2020-01-01'),4) as d,
+               12+mod(abs(p_day-date '2020-01-01'),17) as b,
+               3+mod(abs(p_day-date '2020-01-01'),7) as e,
+               13+mod(abs(p_day-date '2020-01-01'),9) as f,
+               20+mod(abs(p_day-date '2020-01-01'),23) as c,
+               5+mod(abs(p_day-date '2020-01-01'),11) as g,
+               3+mod(abs(p_day-date '2020-01-01'),7) as h) s;
 $$;
-revoke all on function orynin_private.club_today(),orynin_private.club_numbers(date)
+revoke all on function orynin_private.club_today(),orynin_private.club_numbers(date,text)
   from public,anon,authenticated;
 
 create function public.orynin_club_state()
@@ -81,7 +95,9 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   uid uuid := auth.uid();
   d date := orynin_private.club_today();
-  q integer[] := orynin_private.club_numbers(d);
+  easy integer[] := orynin_private.club_numbers(d,'easy');
+  medium integer[] := orynin_private.club_numbers(d,'medium');
+  hard integer[] := orynin_private.club_numbers(d,'hard');
   cfg orynin_private.club_settings%rowtype;
   n integer;
   won boolean;
@@ -95,7 +111,7 @@ begin
     'settings',case when cfg.profile_id is null then null else
       jsonb_build_object('name',cfg.public_name,'village',cfg.village_id,'visible',cfg.visible,
         'village_locked',exists(select 1 from orynin_private.club_results where profile_id=uid and half_points>0)) end,
-    'daily',jsonb_build_object('day',d::text,'numbers',q[1:4],'attempts',n,'solved',won)
+    'daily',jsonb_build_object('day',d::text,'puzzles',jsonb_build_object('easy',easy[1:4],'medium',medium[1:4],'hard',hard[1:4]),'attempts',n,'solved',won)
   );
 end $$;
 
@@ -137,12 +153,12 @@ begin
   return public.orynin_club_state();
 end $$;
 
-create function public.orynin_club_submit_daily(p_day date,p_answer integer)
+create function public.orynin_club_submit_daily(p_day date,p_difficulty text,p_answer integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   uid uuid := auth.uid();
   d date := orynin_private.club_today();
-  q integer[] := orynin_private.club_numbers(d);
+  q integer[];
   v text;
   n integer;
   ok boolean;
@@ -152,6 +168,10 @@ begin
   select village_id into v from orynin_private.club_settings where profile_id=uid and visible;
   if not found then raise exception 'Join the club first' using errcode='42501'; end if;
   if p_day is distinct from d then return jsonb_build_object('result','expired','state',public.orynin_club_state()); end if;
+  if p_difficulty is null or p_difficulty not in ('easy','medium','hard') then
+    raise exception 'Invalid difficulty' using errcode='22023';
+  end if;
+  q := orynin_private.club_numbers(d,p_difficulty);
   if p_answer is null or p_answer not between 0 and 999 then
     raise exception 'Invalid answer' using errcode='22023';
   end if;
@@ -165,8 +185,9 @@ begin
     on conflict(profile_id,played_on) do update set attempts=excluded.attempts;
   ok := p_answer=q[5];
   if ok then
-    insert into orynin_private.club_results(profile_id,game_key,round_id,village_id,played_on,half_points)
-      values(uid,'daily-sequence',d::text,v,d,2);
+    -- Difficulty deliberately does not change the unique daily round ID or award.
+    insert into orynin_private.club_results(profile_id,game_key,round_id,village_id,played_on,difficulty,half_points)
+      values(uid,'daily-sequence',d::text,v,d,p_difficulty,2);
   end if;
   return jsonb_build_object('result',case when ok then 'correct' else 'incorrect' end,'state',public.orynin_club_state());
 end $$;
@@ -217,16 +238,33 @@ begin
 end $$;
 
 revoke all on function public.orynin_club_state(),public.orynin_club_join(text,text),
-  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,integer),public.orynin_club_rankings(text)
+  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text)
   from public,anon,authenticated;
 grant execute on function public.orynin_club_state(),public.orynin_club_join(text,text),
-  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,integer),public.orynin_club_rankings(text)
+  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text)
   to authenticated;
 
 -- Assert raw scoring tables cannot be read or written by browser roles.
 do $verify$
-declare role_name text; table_name text;
+declare role_name text; table_name text; sample_day date; e integer[]; m integer[]; h integer[];
 begin
+  for offset_day in 0..30 loop
+    sample_day := date '2026-12-01' + offset_day;
+    e := orynin_private.club_numbers(sample_day,'easy');
+    m := orynin_private.club_numbers(sample_day,'medium');
+    h := orynin_private.club_numbers(sample_day,'hard');
+    if cardinality(e)<>5 or cardinality(m)<>5 or cardinality(h)<>5
+       or e=m or m=h or e=h
+       or e[5]-e[4]<>e[2]-e[1]
+       or m[5]-m[4]<>m[3]-m[2]
+       or h[5]-2*h[4]+h[3]<>h[3]-2*h[2]+h[1]
+       or least(e[1],m[1],h[1])<0 or greatest(e[5],m[5],h[5])>999 then
+      raise exception 'Invalid game puzzle on %',sample_day;
+    end if;
+  end loop;
+  if orynin_private.club_numbers(date '2026-12-01','invalid') is not null then
+    raise exception 'Unrecognized difficulty unexpectedly returned a puzzle';
+  end if;
   foreach role_name in array array['anon','authenticated'] loop
     foreach table_name in array array['club_settings','club_results','club_daily_attempts'] loop
       if has_table_privilege(role_name,'orynin_private.'||table_name,'SELECT,INSERT,UPDATE,DELETE') then
@@ -234,7 +272,7 @@ begin
       end if;
     end loop;
   end loop;
-  if has_function_privilege('anon','public.orynin_club_submit_daily(date,integer)','EXECUTE')
+  if has_function_privilege('anon','public.orynin_club_submit_daily(date,text,integer)','EXECUTE')
      or has_function_privilege('anon','public.orynin_club_join(text,text)','EXECUTE') then
     raise exception 'Anonymous score or join access';
   end if;

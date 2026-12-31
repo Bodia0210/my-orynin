@@ -10,9 +10,19 @@ separate identity provider, accounts or Google OAuth redirect.
 - Existing Supabase session and approved profile, with explicit opt-in to a
   separate public representation setting (nickname and one of the existing 17
   village IDs). Residence/email are never returned by game RPCs.
-- One daily number sequence, three attempts per Kyiv calendar day, one awarded
-  point per account/day. The server validates answers; browsers cannot write
-  raw results or change their scores.
+- Three optional difficulty levels for the daily number sequence: easy (6+),
+  medium (10+), hard (14+). Ages are non-binding guidance, not age collection,
+  restrictions or a separate account. All levels share three attempts per Kyiv
+  day and at most one point per account/day, so switching cannot multiply points.
+  The server validates the selected difficulty and answer and retains difficulty
+  with the awarded result. Browsers cannot write raw results or change scores.
+- Touch-first mobile/tablet design: large controls, compact account settings,
+  direct links to game and rankings, responsive ranking rows without horizontal
+  scrolling on small phones; keyboard and zoom remain supported. Mobile and
+  tablet layouts should be checked on real devices before launch.
+- Future games should also offer optional skill levels, appropriate difficulty
+  descriptions and accessible controls. For online chess/checkers, prefer
+  skill-based matchmaking rather than requiring children's ages.
 - Separate player and village rankings, daily/weekly/monthly/yearly/all-time.
   Ties share ranks. Village totals, number of scoring players and average are
   displayed. Player table shows top 100, plus own rank.
@@ -39,13 +49,15 @@ separate identity provider, accounts or Google OAuth redirect.
    - Sign in once in chat, visit game club, and confirm the existing display
      name and empty represented-village selection. No automatic publishing.
    - Join as two test accounts in different villages. Submit wrong answers;
-     verify three-attempt limit. Submit a correct answer; verify one point
+     verify three-attempt limit across difficulty changes; verify invalid difficulty
+     is rejected and all levels have different questions. Submit a correct answer; verify one point
      appears in both rankings. Retry from multiple tabs; verify no extra award.
    - A different date is rejected; confirm Kyiv day rollover, period filters,
      zero-result villages, ties, and leaderboard updates across accounts.
    - Check invalid village/name, direct table denial for both browser roles,
      attempted village changes after scoring, withdrawal/rejoin and suspension.
-   - Check desktop/phone layout, English/Ukrainian and all navigation links.
+   - Check 320, 390, 640, 768, 1024 and 1440 px widths, portrait/landscape,
+     touch targets, text enlargement, keyboard, English/Ukrainian and all navigation links.
 5. Review the proposed privacy/terms changes and user-facing scoring rules.
    Apply migration to production only after successful tests and approval, then
    merge/publish. No home server migration is required for this stage.
