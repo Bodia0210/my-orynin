@@ -55,3 +55,17 @@ details[open]+#representation-summary{display:none}
   .mobile-label{display:inline;font-weight:400;font-size:.82rem}
 }
 @media(max-width:350px){.nav,main,footer{padding-left:10px;padding-right:10px}.card{padding:14px}.numbers span{font-size:1.08rem}.scroll tr{column-gap:5px;grid-template-columns:22px minmax(0,1fr) minmax(0,auto)}}
+
+/* Independent difficulty and period filters apply to both leaderboards. */
+.ranking-head{display:block}
+.ranking-head .ranking-filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin:14px 0 10px}
+.ranking-filters label{min-width:0}
+.ranking-filters select{width:100%;min-width:0}
+.ranking-head>p{margin:8px 0 14px}
+@media(max-width:640px){
+  .ranking-head .ranking-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .ranking-filters button{grid-column:1/-1}
+}
+@media(max-width:400px){
+  .ranking-head .ranking-filters{grid-template-columns:1fr}
+}

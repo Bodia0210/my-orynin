@@ -2,6 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const EN={
+rankCategory:'Ranking category',rankAll:'Overall — all levels',rankEasy:'Easy (ages 6+)',rankMedium:'Medium (ages 10+)',rankHard:'Hard (ages 14+)',rankNote:'Both rankings show results for the selected level and period. Overall combines all levels. Ages are guidance, not restrictions.',
 playJump:'Play',rankJump:'Rankings',difficulty:'Choose difficulty',easy:'Easy',medium:'Medium',hard:'Hard',easyAge:'Ages 6+ · beginners',mediumAge:'Ages 10+ · some experience',hardAge:'Ages 14+ · experienced',ageNote:'Ages are suggestions only. Choose any level; no date of birth is required.',easyHint:'Look for a constant increase.',mediumHint:'Look for two alternating increases.',hardHint:'Look at how the differences change.',representing:'Representing',sequence:'Number sequence',
 brand:'My Orynin',home:'Home',chat:'Chat',title:'Game club',intro:'Play, exercise your mind and represent your village. 17 villages — one community.',account:'Your account',loading:'Loading…',signin:'Sign in to the community',retry:'Try again',represent:'My representation',nickname:'Name or nickname for rankings',village:'Village you represent',lock:'Your village is locked after your first awarded point.',consent:'I agree to share my game name, represented village and results with other registered members.',save:'Save participation',withdraw:'Hide participation',daily:'Daily puzzle',dailyIntro:'Find the next number. A correct answer earns 1 point for you and your village. Three attempts per day shared across all levels.',nextNumber:'Next number',answer:'Submit answer',rankings:'Rankings',period:'Period',day:'Today',week:'Week',month:'Month',year:'Year',all:'All time',refresh:'Refresh',players:'Player rankings',name:'Name',villageShort:'Village',points:'Points',games:'Games',empty:'No results yet.',top100:'Up to the top 100 players in the selected period.',villages:'Village rankings',playersShort:'Players',average:'Average',villageRule:'Points are the total of member results; the average helps compare villages of different sizes.',coming:'Coming next',comingList:'Chess · checkers · crosswords · puzzles · falling-block game. Online matches will come in later stages.',independent:'Independent community initiative',privacy:'Privacy',terms:'Rules',
 signedOut:'Use your existing My Orynin account. No second registration is needed.',pending:'Open the community chat to complete or check your account before joining the club.',unavailable:'The game club is not available yet, or the connection has failed. Your existing account is unchanged.',selectVillage:'Choose a village',loggedIn:'Signed in as',joined:'Participation saved.',withdrawn:'Your name and points are hidden from the rankings, including your village contribution.',joinFirst:'Save your participation before playing.',solved:'You have already earned today’s point. Come back tomorrow!',attempts:'Attempts remaining:',exhausted:'No attempts remaining today. Come back tomorrow!',correct:'Correct! You and your village earned 1 point.',incorrect:'Not quite. Try again if attempts remain.',expired:'A new day has started. Please solve the new puzzle.',failed:'The request failed. Please try again.',rankError:'Rankings could not be refreshed. Please try again.',rankingLoading:'Loading rankings…',myRank:'Your place:',noRank:'No scored result in this period yet.',kyivDay:'Game day (Kyiv time):',confirmWithdraw:'Hide your name, score and contribution to the village ranking? You can join again later.'
@@ -80,11 +81,12 @@ function tableRow(cells,kind){
 const fmt=n=>new Intl.NumberFormat(lang==='en'?'en':'uk',{maximumFractionDigits:2}).format(n);
 async function rankings(){
   if(!profile||!state)return;
-  const v=version,r=++rankVersion,period=$('period').value;
+  const v=version,r=++rankVersion,period=$('period').value,difficulty=$('rank-difficulty').value;
   status('ranking-status',t('rankingLoading'));
   $('player-rows').replaceChildren();$('village-rows').replaceChildren();show('players-empty',false);$('my-rank').textContent='';
-  try{const data=await rpc('orynin_club_rankings',{p_period:period});
+  try{const data=await rpc('orynin_club_rankings',{p_period:period,p_difficulty:difficulty});
     if(v!==version||r!==rankVersion)return;
+    if(data.period!==period||data.difficulty!==difficulty)throw Error('Ranking filter mismatch');
     $('player-rows').replaceChildren(...data.players.map(p=>tableRow([p.rank,p.name,villageName(p.village),fmt(p.points),p.games],'player')));
     $('village-rows').replaceChildren(...data.villages.map(p=>tableRow([p.rank,villageName(p.village),fmt(p.points),p.players,fmt(p.average)],'village')));
     show('players-empty',data.players.length===0);
@@ -128,7 +130,7 @@ $('answer-form').addEventListener('submit',ev=>{ev.preventDefault();if(!$('answe
   if(key)status('game-status',t(key)+(result.result==='incorrect'?' '+t('attempts')+' '+(3-result.state.daily.attempts):''));
   if(result.result==='correct')await rankings();
 },'game-status')});
-$('period').addEventListener('change',rankings);$('refresh').addEventListener('click',rankings);$('retry').addEventListener('click',load);
+$('period').addEventListener('change',rankings);$('rank-difficulty').addEventListener('change',rankings);$('refresh').addEventListener('click',rankings);$('retry').addEventListener('click',load);
 try{const c=window.ORYNIN_CHAT_CONFIG;client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 client.auth.onAuthStateChange(event=>{if(['SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(load,0)});
 }catch{}

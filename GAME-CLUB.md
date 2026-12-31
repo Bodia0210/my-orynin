@@ -24,8 +24,13 @@ separate identity provider, accounts or Google OAuth redirect.
   descriptions and accessible controls. For online chess/checkers, prefer
   skill-based matchmaking rather than requiring children's ages.
 - Separate player and village rankings, daily/weekly/monthly/yearly/all-time.
-  Ties share ranks. Village totals, number of scoring players and average are
-  displayed. Player table shows top 100, plus own rank.
+  Each can show overall or one difficulty (easy, medium, hard), using one
+  shared level selector and an independent period selector. A result contributes
+  to its completed difficulty and to overall exactly once; overall re-aggregates
+  actual awards, never adds ranking positions. Age suggestions do not segment
+  members by their real age. Ties share ranks. Village totals, number of scoring
+  players and average for the selected category are displayed. Player table
+  shows top 100, plus own rank.
 - First scored point locks represented village; later withdrawal hides the
   player and their village contribution, while retaining award history.
   These policies are proposed stage-one defaults and can be revisited before launch.
@@ -54,6 +59,11 @@ separate identity provider, accounts or Google OAuth redirect.
      appears in both rankings. Retry from multiple tabs; verify no extra award.
    - A different date is rejected; confirm Kyiv day rollover, period filters,
      zero-result villages, ties, and leaderboard updates across accounts.
+   - Verify results from all three difficulties on different days. Compare each
+     category and overall across all five periods; overall points must equal
+     the sum of awarded category points without duplicates. Include unscored
+     villages and users, check my rank and changes to village averages. Reject
+     unknown ranking filters.
    - Check invalid village/name, direct table denial for both browser roles,
      attempted village changes after scoring, withdrawal/rejoin and suspension.
    - Check 320, 390, 640, 768, 1024 and 1440 px widths, portrait/landscape,

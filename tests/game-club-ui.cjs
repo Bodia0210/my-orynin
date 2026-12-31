@@ -37,10 +37,10 @@ const server=http.createServer((req,res)=>{
           if(name==='orynin_club_state')return {data:clone(state)};
           if(name==='orynin_club_join'){state.settings={name:args.p_name,village:args.p_village,visible:true,village_locked:state.daily.solved};save();return {data:clone(state)}}
           if(name==='orynin_club_withdraw'){state.settings.visible=false;save();return {data:clone(state)}}
-          if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved&&state.daily.attempts<3){state.daily.attempts++;result=args.p_answer===({easy:27,medium:46,hard:58})[args.p_difficulty]?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.settings.village_locked=true}save()}else if(!state.daily.solved)result='no_attempts';return {data:{result,state:clone(state)}}}
+          if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved&&state.daily.attempts<3){state.daily.attempts++;result=args.p_answer===({easy:27,medium:46,hard:58})[args.p_difficulty]?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.daily.scoredDifficulty=args.p_difficulty;state.settings.village_locked=true}save()}else if(!state.daily.solved)result='no_attempts';return {data:{result,state:clone(state)}}}
           if(name==='orynin_club_rankings'){
-            const p=state.daily.solved&&state.settings?.visible?1:0;
-            return {data:{my_rank:p?1:null,players:p?[{rank:1,name:state.settings.name,village:state.settings.village,points:1,games:1}]:[],villages:ids.map(id=>{const score=p&&id===state.settings?.village?1:0;return {rank:score?1:null,village:id,points:score,players:score,average:score}})}}
+            const p=state.daily.solved&&state.settings?.visible&&(args.p_difficulty==='all'||args.p_difficulty===state.daily.scoredDifficulty)?1:0;
+            return {data:{period:args.p_period,difficulty:args.p_difficulty,my_rank:p?1:null,players:p?[{rank:1,name:state.settings.name,village:state.settings.village,points:1,games:1}]:[],villages:ids.map(id=>{const score=p&&id===state.settings?.village?1:0;return {rank:score?1:null,village:id,points:score,players:score,average:score}})}}
           }
           throw Error(name);
         }};
@@ -77,6 +77,20 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('#village').isDisabled(),true);
     assert.equal(await page.locator('input[name=level][value=easy]').isDisabled(),true);
     assert.equal(await page.locator('#player-rows tr').count(),1);
+    assert.equal(await page.locator('#rank-difficulty').inputValue(),'all');
+    // Only the completed hard puzzle appears in that level and in overall.
+    // Changing the ranking filter never changes the game or awards any points.
+    for(const difficulty of ['easy','medium']){
+      await page.locator('#rank-difficulty').selectOption(difficulty);
+      await page.waitForFunction(()=>!document.querySelector('#players-empty').hidden&&document.querySelectorAll('#village-rows tr').length===17);
+      assert.equal(await page.locator('#player-rows tr').count(),0);
+      assert.match(await page.locator('#village-rows tr').first().locator('td:nth-child(3)').innerText(),/0/);
+    }
+    await page.locator('#rank-difficulty').selectOption('hard');
+    await page.waitForFunction(()=>document.querySelector('#player-rows').children.length===1&&document.querySelectorAll('#village-rows tr').length===17);
+    assert.match(await page.locator('#village-rows tr').first().locator('td:nth-child(3)').innerText(),/1/);
+    await page.locator('#rank-difficulty').selectOption('all');
+    await page.waitForFunction(()=>document.querySelector('#player-rows').children.length===1);
     await page.locator('#period').selectOption('month');
     await page.waitForFunction(()=>document.querySelector('#player-rows').children.length===1);
     await page.reload();await page.locator('#club').waitFor({state:'visible'});
@@ -97,6 +111,6 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>document.querySelector('#players-empty').hidden===false);
     assert.equal(await page.locator('#answer').isDisabled(),true);
     assert.deepEqual(errors,[]);
-    console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language, shared attempts across difficulties, and mobile/tablet widths (mock database).');
+    console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language, shared attempts across difficulties, filtered and overall leaderboards, and mobile/tablet widths (mock database).');
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

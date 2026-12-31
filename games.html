@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Ігровий клуб · Мій Оринін</title>
-<link rel="stylesheet" href="games.css?v=2">
+<link rel="stylesheet" href="games.css?v=3">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=4"></script>
 <script defer src="villages.js?v=8"></script>
-<script defer src="games.js?v=2"></script>
+<script defer src="games.js?v=3"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -37,7 +37,20 @@
 <div class="numbers" id="numbers" role="group" aria-label="Послідовність чисел"></div><p class="muted" id="level-description"></p>
 <form id="answer-form"><label for="answer" data-t="nextNumber">Наступне число</label><div class="actions"><input id="answer" type="number" min="0" max="999" step="1" inputmode="numeric" required><button class="primary" type="submit" data-t="answer">Відповісти</button></div></form>
 <p id="game-status" role="status"></p><p class="muted" id="game-day"></p></section>
-<section class="ranking-head" id="rankings"><h2 data-t="rankings">Рейтинги</h2><div class="actions"><label for="period" data-t="period">Період</label><select id="period"><option value="day" data-t="day">Сьогодні</option><option value="week" data-t="week">Тиждень</option><option value="month" data-t="month">Місяць</option><option value="year" data-t="year">Рік</option><option value="all" data-t="all" selected>За весь час</option></select><button id="refresh" type="button" data-t="refresh">Оновити</button></div></section>
+<section class="ranking-head" id="rankings">
+<h2 data-t="rankings">Рейтинги</h2>
+<div class="ranking-filters">
+<label for="rank-difficulty"><span data-t="rankCategory">Категорія рейтингу</span><select id="rank-difficulty">
+<option value="all" data-t="rankAll" selected>Загальний — усі рівні</option>
+<option value="easy" data-t="rankEasy">Легкий (від 6 років)</option>
+<option value="medium" data-t="rankMedium">Середній (від 10 років)</option>
+<option value="hard" data-t="rankHard">Складний (від 14 років)</option>
+</select></label>
+<label for="period"><span data-t="period">Період</span><select id="period"><option value="day" data-t="day">Сьогодні</option><option value="week" data-t="week">Тиждень</option><option value="month" data-t="month">Місяць</option><option value="year" data-t="year">Рік</option><option value="all" data-t="all" selected>За весь час</option></select></label>
+<button id="refresh" type="button" data-t="refresh">Оновити</button>
+</div>
+<p class="muted" data-t="rankNote">Обидва рейтинги показують результати обраного рівня та періоду. Загальний рейтинг об’єднує всі рівні. Вік у назвах рівнів — рекомендація, а не обмеження.</p>
+</section>
 <p id="ranking-status" role="status"></p>
 <div class="rank-grid">
 <section class="card ranking"><h3 data-t="players">Рейтинг гравців</h3><p id="my-rank" class="muted"></p><div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">#</th><th scope="col" data-t="name">Ім’я</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="games">Ігри</th></tr></thead><tbody role="rowgroup" id="player-rows"></tbody></table></div><p id="players-empty" data-t="empty" hidden>Поки що немає результатів.</p><p class="muted" data-t="top100">До 100 найкращих гравців за вибраний період.</p></section>

@@ -192,7 +192,7 @@ begin
   return jsonb_build_object('result',case when ok then 'correct' else 'incorrect' end,'state',public.orynin_club_state());
 end $$;
 
-create function public.orynin_club_rankings(p_period text)
+create function public.orynin_club_rankings(p_period text,p_difficulty text default 'all')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare d date := orynin_private.club_today(); start_day date; payload jsonb;
 begin
@@ -205,12 +205,18 @@ begin
     when 'all' then date '2000-01-01'
     else null end;
   if start_day is null then raise exception 'Invalid period' using errcode='22023'; end if;
+  if p_difficulty is null or p_difficulty not in ('all','easy','medium','hard') then
+    raise exception 'Invalid ranking difficulty' using errcode='22023';
+  end if;
+  -- Both leaderboards, the caller's rank, and the village averages use
+  -- exactly the same period and level filter. Overall counts each award once.
   with eligible as (
     select r.profile_id,r.village_id,r.half_points,s.public_name
     from orynin_private.club_results r
     join orynin_private.club_settings s on s.profile_id=r.profile_id and s.visible
     join public.orynin_profiles p on p.id=r.profile_id and p.membership='approved'
     where r.played_on between start_day and d
+      and (p_difficulty='all' or r.difficulty=p_difficulty)
   ), ps as (
     select profile_id,public_name,village_id,sum(half_points) as score,count(*) as games
     from eligible group by profile_id,public_name,village_id
@@ -224,7 +230,7 @@ begin
     select *,rank() over(order by score desc) as position from vs
   )
   select jsonb_build_object(
-    'period',p_period,'start',start_day::text,'end',d::text,
+    'period',p_period,'difficulty',p_difficulty,'start',start_day::text,'end',d::text,
     'player_count',(select count(*) from player_ranks),
     'my_rank',(select position from player_ranks where profile_id=auth.uid()),
     'players',(select coalesce(jsonb_agg(jsonb_build_object('rank',position,'name',public_name,
@@ -238,10 +244,10 @@ begin
 end $$;
 
 revoke all on function public.orynin_club_state(),public.orynin_club_join(text,text),
-  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text)
+  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text,text)
   from public,anon,authenticated;
 grant execute on function public.orynin_club_state(),public.orynin_club_join(text,text),
-  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text)
+  public.orynin_club_withdraw(),public.orynin_club_submit_daily(date,text,integer),public.orynin_club_rankings(text,text)
   to authenticated;
 
 -- Assert raw scoring tables cannot be read or written by browser roles.
@@ -273,6 +279,7 @@ begin
     end loop;
   end loop;
   if has_function_privilege('anon','public.orynin_club_submit_daily(date,text,integer)','EXECUTE')
+     or has_function_privilege('anon','public.orynin_club_rankings(text,text)','EXECUTE')
      or has_function_privilege('anon','public.orynin_club_join(text,text)','EXECUTE') then
     raise exception 'Anonymous score or join access';
   end if;
