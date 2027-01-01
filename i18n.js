@@ -41,6 +41,8 @@
   "Ініціативи": "Initiatives",
   "Події": "Events",
   "Календар": "Calendar",
+  "Розваги": "Games",
+  "Грайте та представляйте своє село.": "Play and represent your village.",
   "Календар громади": "Community calendar",
   "Свята, вихідні та події всіх 17 сіл.": "Holidays, weekends and events across all 17 villages.",
   "Тестова версія · спільний чат, ініціативи та ринок · тематичні дописи — локальне демо": "Pilot version · shared chat, initiatives and marketplace · topic posts are local demos",
@@ -435,7 +437,7 @@
   function localizeLinks(root) {
     root.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute("href");
-      if (!/^(?:\.\/)?(?:index|library|chat)\.html(?:[?#]|$)/.test(href)) return;
+      if (!/^(?:\.\/)?(?:index|library|chat|games)\.html(?:[?#]|$)/.test(href)) return;
       const url = new URL(href, location.href);
       url.searchParams.set("lang", lang);
       const next = url.pathname.split("/").pop() + url.search + url.hash;

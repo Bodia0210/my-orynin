@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const EN = {
-    brand:'My Orynin',region:'PODILLIA · UKRAINE',back:'← Community',villages:'Our villages',history:'History',pilot:'Pilot launch',
+    brand:'My Orynin',region:'PODILLIA · UKRAINE',back:'← Community',villages:'Our villages',history:'History',gameClub:'Games',pilot:'Pilot launch',
     heading:'Community chat',intro:'Connect with residents of all 17 villages, wherever you are. Messages are stored on our shared server.',
     loading:'Connecting to the server…',login:'Sign in',signup:'Register',loginHeading:'Sign in to the community',signupHeading:'Create an account',
     authDescription:'This is a separate website account, not your GitHub or Supabase password.',email:'Email',password:'Password',
@@ -275,6 +275,14 @@
     if(profile.membership==='pending'){clearChat();profile=result.data;show('pending');return;}
     if(profile.membership!=='approved'){clearChat();profile=result.data;show('suspended');return;}
     $('signed-in').textContent=t('accountAs')+' '+profile.display_name;
+    // Fixed first-party return target only. Never accept a callback URL from a query string.
+    try{
+      const intent=Number(sessionStorage.getItem('orynin-return-games'));
+      sessionStorage.removeItem('orynin-return-games');
+      if(intent>0 && Date.now()>=intent && Date.now()-intent<600000 && !recoveryFromUrl){
+        location.replace('games.html?lang='+(lang==='en'?'en':'uk'));return;
+      }
+    }catch{}
     const wasChat=currentPanel==='chat';show('chat');startPoll();
     if(!wasChat)await refresh(false);
   }
@@ -395,6 +403,7 @@
       if(!window.supabase?.createClient||!c||!c.publishableKey.startsWith('sb_publishable_'))throw Error('configuration');
       $('google-signin-wrap').hidden=c.googleOAuthEnabled!==true;
       client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      window.OryninClubNav?.watch(client);
       client.auth.onAuthStateChange((event,session)=>{
         if(event==='PASSWORD_RECOVERY' && session?.user?.id){
           recoveryUserId=session.user.id;

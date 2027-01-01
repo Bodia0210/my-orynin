@@ -126,5 +126,5 @@
       status(was?t('Вибір скинуто.','Preference cleared.'):t('Збережено лише в цьому браузері.','Saved only in this browser.'));
     }catch{status(t('Не вдалося зберегти вибір у браузері.','Could not save your preference in this browser.'));}
   });
-  window.OryninVillages={homePanel,dailyPanel,render,mount};
+  window.OryninVillages={homePanel,dailyPanel,render,mount,directory:()=>villages.map(({id,uk,en})=>({id,uk,en}))};
 })();

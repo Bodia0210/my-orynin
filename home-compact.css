@@ -232,3 +232,5 @@
 .home-layout .home-village-directory .village-tile > small{line-height:1.3}
 .home-layout .home-village-directory .hub-head .hub-favourite{margin:4px 0 0;font-weight:700;color:var(--green2);overflow-wrap:anywhere}
 .home-layout .home-village-directory .hub-head .hub-favourite a{display:inline-block;color:inherit;max-width:100%}
+
+@media(max-width:760px){.om-grid .om-game-action{grid-column:1/-1}}
