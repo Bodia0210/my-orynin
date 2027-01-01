@@ -11,8 +11,12 @@
 <script defer src="villages.js?v=8"></script>
 <link rel="stylesheet" href="checkers.css?v=1">
 <script defer src="checkers-engine.js?v=1"></script>
-<script defer src="checkers.js?v=1"></script>
-<script defer src="games.js?v=5"></script>
+<link rel="stylesheet" href="league.css?v=3">
+<script defer src="vendor/chess-1.4.js"></script>
+<script defer src="league.js?v=3"></script>
+<script defer src="chess-board.js?v=3"></script>
+<script defer src="checkers.js?v=3"></script>
+<script defer src="games.js?v=7"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -21,10 +25,10 @@
 <div class="language" aria-label="Language"><button data-lang="uk" type="button">UA</button><button data-lang="en" type="button">EN</button></div>
 </div></header>
 <main>
-<section class="hero" id="club-banner" hidden><div><h1 data-t="title">Ігровий клуб</h1><p data-t="intro">Грайте в шашки, розв’язуйте загадки й здобувайте бали для свого села.</p></div></section>
+<section class="hero" id="club-banner" hidden><div><h1 data-t="title">Ігровий клуб</h1><p data-t="intro">Грайте в шахи й шашки, розв’язуйте загадки й здобувайте бали для свого села.</p></div></section>
 <section class="card" id="gate"><h2 data-t="account">Ваш обліковий запис</h2><p id="gate-message" role="status" data-t="loading">Завантаження…</p><a id="login" class="button" href="chat.html" data-local data-t="signin" hidden>Увійти через Google або пошту</a><button id="retry" type="button" data-t="retry" hidden>Спробувати ще раз</button></section>
 <div id="club" hidden>
-<nav class="club-links" aria-label="Ігровий клуб"><a class="button" href="#daily-game" data-en="Daily puzzle" aria-current="page">Загадка дня</a><a class="button" href="#checkers" data-en="Checkers">Шашки</a><a class="button" href="#rankings" data-t="rankJump">Рейтинги</a></nav>
+<nav class="club-links" aria-label="Ігровий клуб"><a class="button" href="#daily-game" data-en="Daily puzzle" aria-current="page">Загадка дня</a><a class="button" href="#chess" data-en="Chess">Шахи</a><a class="button" href="#checkers" data-en="Checkers">Шашки</a><a class="button" href="#rankings" data-t="rankJump">Рейтинги</a></nav>
 <section class="card"><details id="representation" open><summary data-t="represent">Моє представництво</summary><p id="account-name"></p>
 <form id="settings">
 <div class="form-grid"><label><span data-t="nickname">Ім’я або нікнейм для рейтингу</span><input id="nickname" minlength="2" maxlength="40" required autocomplete="nickname"></label><label><span data-t="village">Село, яке ви представляєте</span><select id="village" required></select></label></div>
@@ -79,16 +83,79 @@
     </div>
     <p id="dr-error" role="alert" hidden></p>
     <p id="dr-service" class="muted" hidden></p>
+    <a href="#rankings" data-rank-link="checkers" data-en="Checkers standings">Рейтинг із шашок</a>
     <details class="dr-rules">
       <summary data-en="How to play">Як грати</summary>
       <p data-en="White starts. Tap a piece and then a marked square. Men move one step forward diagonally and capture both ways. Captures are compulsory. Continue a chain with the same piece.">Білі ходять першими. Торкніться шашки, потім позначеної клітинки. Проста ходить по діагоналі на одну клітинку вперед і б’є в обидва боки. Бити обов’язково. Продовжуйте серію тією ж шашкою.</p>
       <p data-en="On the last row a man becomes a flying king immediately. Captured pieces stay in the way until the turn ends. You win when your opponent cannot move. The third repetition or 80 consecutive king half-moves without a capture is a draw.">На останньому ряду шашка одразу стає дамкою й може ходити по всій діагоналі. Побиті шашки знімаються наприкінці ходу. Якщо суперник не має ходу, ви виграли. Нічия настає після третього повторення позиції або 80 ходів поспіль самими дамками без взяття.</p>
-      <p data-en="A ranked win earns one point for you and your village. No points for practice, a draw or an interrupted game. Ages are suggestions.">Перемога в рейтинговій партії приносить 1 бал вам і вашому селу. За тренування, нічию та перервану гру балів немає. Вік указано для орієнтиру.</p>
+      <p data-en="A ranked win earns 1 point. An online draw earns ½ each. Only online games change skill. Same-village games count only for the players. After both have moved, ending an online game counts as resignation.">Перемога на бали дає 1 бал, нічия онлайн дає по ½. На майстерність впливають тільки онлайн-партії. Гра односельців зараховується тільки гравцям. Після ходу обох гравців дострокове завершення онлайн-гри означає поразку.</p>
+    </details>
+  </div>
+</section>
+<section class="card draughts" id="chess" hidden>
+  <div class="dr-board-wrap">
+    <div class="dr-player"><i class="dr-disc black" id="ch-top-disc"></i><strong id="ch-top"></strong><span id="ch-label"></span></div>
+    <div class="dr-board" id="ch-board" role="group" aria-label="Шахівниця"></div>
+    <div class="dr-player"><i class="dr-disc white" id="ch-bottom-disc"></i><strong id="ch-bottom"></strong><span id="ch-last"></span></div>
+    <div id="ch-promote" hidden>
+      <strong data-en="Promote pawn to">Перетворити пішака на</strong>
+      <div class="dr-tools"><button type="button" data-promo="q" data-en="Queen">Ферзя</button><button type="button" data-promo="r" data-en="Rook">Туру</button><button type="button" data-promo="b" data-en="Bishop">Слона</button><button type="button" data-promo="n" data-en="Knight">Коня</button></div>
+    </div>
+  </div>
+  <div class="dr-controls">
+    <h2 data-en="Chess">Шахи</h2>
+    <p class="dr-status" id="ch-status" role="status"></p>
+    <p id="ch-tip"></p>
+    <div id="ch-setup">
+      <button type="button" id="ch-local" data-en="Two on this device">Удвох на цьому пристрої</button>
+      <div id="ch-online" hidden>
+        <button type="button" id="ch-create" data-en="Invite a player · rated">Запросити гравця на рейтингову партію</button>
+        <form id="ch-join"><label for="ch-code" data-en="Have an invitation?">Уже маєте запрошення?</label>
+          <input autocomplete="off" id="ch-code" required maxlength="36"><button type="submit" data-en="Join by code">Приєднатися за кодом</button>
+        </form>
+      </div>
+    </div>
+    <div id="ch-wait" hidden>
+      <label for="ch-invite" data-en="Send this code to your opponent">Передайте код супернику</label>
+      <input id="ch-invite" readonly><button type="button" id="ch-copy" data-en="Copy code">Скопіювати код</button>
+    </div>
+    <div class="dr-tools">
+      <button type="button" id="ch-rotate" hidden data-en="Flip board">Повернути дошку</button>
+      <button type="button" id="ch-leave" hidden></button>
+      <button type="button" id="ch-refresh" hidden data-en="Refresh">Оновити</button>
+    </div>
+    <p id="ch-note" class="muted"></p><p role="alert" id="ch-error"></p>
+    <a href="#rankings" data-rank-link="chess" data-en="Chess standings">Шаховий рейтинг</a>
+    <details class="dr-rules"><summary data-en="Rules and scoring">Правила й бали</summary>
+      <p data-en="Tap a piece and a highlighted square. For castling, move the king two squares. There is no clock. Checkmate wins. Stalemate, insufficient material, threefold repetition and the 50-move rule trigger an automatic draw.">Торкніться фігури, потім позначеної клітинки. Для рокіровки перемістіть короля на дві клітинки. Час необмежений. Мат приносить перемогу. Пат, брак матеріалу для мату, три повторення позиції чи правило 50 ходів означають нічию.</p>
+      <p data-en="Only online games affect your chess rating. A win earns 1 point, a draw earns each player ½. If both represent one village, it gets no points. After both have moved, ending the game means resigning.">Шаховий рейтинг змінюють тільки онлайн-партії. Перемога дає 1 бал, нічия дає по ½ бала. За гру односельців село балів не отримує. Після ходу кожного гравця дострокове завершення означає поразку.</p>
     </details>
   </div>
 </section>
 <section class="ranking-head" id="rankings">
 <h2 data-t="rankings">Рейтинги</h2>
+<div id="league-tabs" class="lg-tabs" role="group" aria-label="Рейтинги">
+  <button type="button" data-league="all" aria-pressed="true" data-en="Overall">Загальний</button>
+  <button type="button" data-league="chess" aria-pressed="false" data-en="Chess">Шахи</button>
+  <button type="button" data-league="checkers" aria-pressed="false" data-en="Checkers">Шашки</button>
+  <button type="button" data-league="daily-sequence" aria-pressed="false" data-en="Daily puzzle">Загадка дня</button>
+</div>
+<div id="lg-kind" class="lg-tabs" hidden>
+  <button type="button" data-kind="skill" aria-pressed="true" data-en="Skill · Glicko">Майстерність · Glicko</button>
+  <button type="button" data-kind="points" aria-pressed="false" data-en="Points">Залікові бали</button>
+</div>
+<details id="lg-lesson" class="lg-lesson" hidden>
+  <summary data-en="How does the rating change?">Як змінюється рейтинг?</summary>
+  <p data-en="A new player starts at 1200. Beating a stronger opponent usually earns more rating. As you play more, your rating usually changes less. A draw may also change it.">У нового гравця 1200 пунктів. За перемогу над сильнішим суперником зазвичай додається більше. З досвідом зміни стають меншими. Нічия теж може змінити рейтинг.</p>
+  <div class="lg-example">
+    <label><span data-en="Your rating">Ваш рейтинг</span><input id="lg-a" type="number" min="0" max="4000" inputmode="numeric" value="1200"></label>
+    <label><span data-en="Opponent">Суперник</span><input id="lg-b" type="number" min="0" max="4000" inputmode="numeric" value="1200"></label>
+    <label><span data-en="Your result">Ваш результат</span><select id="lg-result"><option value="1" data-en="Win">Перемога</option><option value="0.5" data-en="Draw">Нічия</option><option value="0" data-en="Loss">Поразка</option></select></label>
+  </div>
+  <label class="lg-check"><input id="lg-same" type="checkbox" checked><span data-en="We represent the same village">Ми з одного села</span></label>
+  <output aria-live="polite" id="lg-sample"></output>
+  <p class="muted" data-en="Example only. Both players have a rating deviation of 200. This changes no standings.">Це приклад із початковою похибкою рейтингу 200 в обох учасників. Результати прикладу не потрапляють до таблиць.</p>
+</details>
 <div class="ranking-filters">
 <label for="rank-difficulty"><span data-t="rankCategory">Категорія рейтингу</span><select id="rank-difficulty">
 <option value="all" data-t="rankAll" selected>Загальний — усі рівні</option>
@@ -99,9 +166,10 @@
 <label for="period"><span data-t="period">Період</span><select id="period"><option value="day" data-t="day">Сьогодні</option><option value="week" data-t="week">Тиждень</option><option value="month" data-t="month">Місяць</option><option value="year" data-t="year">Рік</option><option value="all" data-t="all" selected>За весь час</option></select></label>
 <button id="refresh" type="button" data-t="refresh">Оновити</button>
 </div>
-<p class="muted" data-t="rankNote">Обидва рейтинги показують результати обраного рівня та періоду. Загальний рейтинг об’єднує всі рівні. Вік у назвах рівнів — рекомендація, а не обмеження.</p>
+<p class="muted" id="lg-note"></p>
 </section>
 <p id="ranking-status" role="status"></p>
+<div id="lg-leaders" hidden></div>
 <div class="rank-grid">
 <section class="card ranking"><h3 data-t="players">Рейтинг гравців</h3><p id="my-rank" class="muted"></p><div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">#</th><th scope="col" data-t="name">Ім’я</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="games">Ігри</th></tr></thead><tbody role="rowgroup" id="player-rows"></tbody></table></div><p id="players-empty" data-t="empty" hidden>Поки що немає результатів.</p><p class="muted" data-t="top100">До 100 найкращих гравців за вибраний період.</p></section>
 <section class="card ranking"><h3 data-t="villages">Рейтинг сіл</h3><div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">#</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="playersShort">Гравці</th><th scope="col" data-t="average">Середнє</th></tr></thead><tbody role="rowgroup" id="village-rows"></tbody></table></div><p class="muted" data-t="villageRule">Бали — сума результатів учасників; середнє показано для порівняння сіл різного розміру.</p></section>

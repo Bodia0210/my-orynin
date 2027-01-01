@@ -36,7 +36,7 @@ levelInputs.forEach(input=>{input.checked=input.value===level;input.addEventList
 $('numbers').setAttribute('aria-label',t('sequence'));
 
 function gate(message,{login=false,retry=false,error=false}={}){
-  window.OryninBoard?.reset();
+  window.OryninBoard?.reset();window.OryninChessBoard?.reset();$('lg-leaders').replaceChildren();
   show('club-banner',false);show('gate',true);show('club',false);show('login',login);show('retry',retry);status('gate-message',message,error);
   $('player-rows').replaceChildren();$('village-rows').replaceChildren();profile=null;state=null;rankVersion++;
 }
@@ -51,11 +51,13 @@ function disableWhileBusy(){const active=!!state?.settings?.visible;const daily=
 }
 function renderState(next,fillSettings=true){
   state=next;const s=state.settings,d=state.daily;
-  window.OryninBoard?.sync(rpc,profile,s,async()=>{
+  const updateTotals=async()=>{
     const v=version;
     try{const fresh=await rpc('orynin_club_state');if(v===version&&profile)renderState(fresh,false)}catch{}
     if(v===version)await rankings();
-  });
+  };
+  window.OryninChessBoard?.sync(rpc,profile,s,updateTotals);
+  window.OryninBoard?.sync(rpc,profile,s,updateTotals);
   if(fillSettings){
     $('nickname').value=s?.name||profile.display_name||'';$('village').value=s?.village||'';$('consent').checked=!!s?.visible;
     $('representation').open=!s?.visible;
@@ -78,26 +80,43 @@ function tableRow(cells,kind){
     if(labels[i]){
       const label=document.createElement('span');label.className='mobile-label';
       const uk={points:'Бали',games:'Ігри',playersShort:'Гравці',average:'Середнє'};
-      label.textContent=(lang==='en'?EN[labels[i]]:uk[labels[i]])+': ';
+      label.textContent=(kind==='player'&&i===3&&window.OryninLeague.params().p_skill?'Glicko':lang==='en'?EN[labels[i]]:uk[labels[i]])+': ';
       label.setAttribute('aria-hidden','true');td.append(label,document.createTextNode(String(c??'—')));
     }else td.textContent=c??'—';
     row.append(td);
-  });return row
+  });
+  if(cells[0]>=1&&cells[0]<=3){
+    row.dataset.pos=cells[0];const badge=document.createElement('span');badge.textContent=cells[0];
+    row.firstElementChild.replaceChildren(badge);
+  }
+  return row
 }
 const fmt=n=>new Intl.NumberFormat(lang==='en'?'en':'uk',{maximumFractionDigits:2}).format(n);
 async function rankings(){
   if(!profile||!state)return;
-  const v=version,r=++rankVersion,period=$('period').value,difficulty=$('rank-difficulty').value;
+  const v=version,r=++rankVersion,args=window.OryninLeague.params(),period=args.p_period,difficulty=args.p_difficulty;
+  $('lg-leaders').hidden=true;
   status('ranking-status',t('rankingLoading'));
   $('player-rows').replaceChildren();$('village-rows').replaceChildren();show('players-empty',false);$('my-rank').textContent='';
-  try{const data=await rpc('orynin_club_rankings',{p_period:period,p_difficulty:difficulty});
+  try{
+    let data,legacy=false;
+    try{data=await rpc('orynin_standings',args)}
+    catch(e){
+      if(!['PGRST202','42883'].includes(e.code))throw e;
+      if(v!==version||r!==rankVersion)return;
+      if(args.p_game!=='all'){
+        status('ranking-status',lang==='en'?'Update the test database for per-game standings.':'Для окремих рейтингів потрібно оновити тестову базу. Загальний залік збережено.');return;
+      }
+      data=await rpc('orynin_club_rankings',{p_period:period,p_difficulty:difficulty});legacy=true;
+    }
     if(v!==version||r!==rankVersion)return;
     if(data.period!==period||data.difficulty!==difficulty)throw Error('Ranking filter mismatch');
     $('player-rows').replaceChildren(...data.players.map(p=>tableRow([p.rank,p.name,villageName(p.village),fmt(p.points),p.games],'player')));
     $('village-rows').replaceChildren(...data.villages.map(p=>tableRow([p.rank,villageName(p.village),fmt(p.points),p.players,fmt(p.average)],'village')));
     show('players-empty',data.players.length===0);
     $('my-rank').textContent=data.my_rank==null?t('noRank'):t('myRank')+' '+data.my_rank;
-    status('ranking-status','');
+    window.OryninLeague.leaders(data,villageName);
+    status('ranking-status',legacy?(lang==='en'?'Overall points are available. Per-game standings need the database update.':'Доступний загальний залік. Для окремих ігор потрібно оновити базу.'):'');
   }catch{if(v===version&&r===rankVersion)status('ranking-status',t('rankError'),true)}
 }
 $('login').addEventListener('click',()=>{try{sessionStorage.setItem('orynin-return-games',String(Date.now()))}catch{}});
@@ -117,6 +136,7 @@ async function load(){
     $('account-name').textContent=t('loggedIn')+': '+profile.display_name;
     status('settings-status','');$('answer').value='';
     renderState(next);show('club-banner',true);show('gate',false);show('club',true);await rankings();
+    if(location.hash==='#rankings')requestAnimationFrame(()=>$('rankings').scrollIntoView());
   }catch(e){
     if(v!==version)return;
     if(['PGRST202','42883'].includes(e?.code))gate(lang==='en'?'The game database is not active yet.':'Базу ігор ще не ввімкнено. Після активації натисніть «Спробувати ще раз».',{retry:true});
@@ -143,6 +163,7 @@ $('answer-form').addEventListener('submit',ev=>{ev.preventDefault();if(!$('answe
   if(key)status('game-status',t(key)+(result.result==='incorrect'?' '+t('attempts')+' '+(3-result.state.daily.attempts):''));
   if(result.result==='correct')await rankings();
 },'game-status')});
+window.OryninLeague.init(rankings);
 $('period').addEventListener('change',rankings);$('rank-difficulty').addEventListener('change',rankings);$('refresh').addEventListener('click',rankings);$('retry').addEventListener('click',load);
 try{const c=window.ORYNIN_CHAT_CONFIG;client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id===profile?.id)return;if(['SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(load,0)});

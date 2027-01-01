@@ -92,7 +92,7 @@
     for(const opt of mode.options)opt.disabled=opt.value!=='practice'&&service!=='ok';
     if(service!=='ok')mode.value='practice';
     visible('join',mode.value==='online');
-    visible('levels',true);
+    visible('levels',mode.value!=='online');
     set('close',game?.state==='waiting'?t('Скасувати запрошення','Cancel invitation'):t('Завершити партію','End game'));
     set('start',mode.value==='online'?t('Створити партію','Create game'):game?t('Ще одна партія','Play again'):t('Почати гру','Start game'));
     let status=t('Партія з комп’ютером','Play the computer');
@@ -106,7 +106,7 @@
       const isPractice=mode.value==='practice';
       status=mode.value==='online'?t('Гра з другом','Play a friend'):status;
       tip=isPractice?t('Ви граєте білими. Тренування не впливає на рейтинг.','You play white. Practice does not affect rankings.'):
-        mode.value==='online'?t('Оберіть категорію рейтингу й створіть партію. Якщо маєте код, рівень визначає той, хто запросив.','Choose the ranking level and create a game. When joining, the host sets the level.'):
+        mode.value==='online'?t('Для матчів із людьми діє єдиний рейтинг майстерності. Гра односельців не додає балів селу.','Human opponents share one skill pool. Games within a village earn no village points.'):
         t('За перемогу ви та ваше село отримаєте 1 бал.','Win to earn 1 point for you and your village.');
       if(game?.state==='won'){
         const win=game.winner===game.side;
@@ -125,6 +125,15 @@
         selected!=null?t('Виберіть підсвічену клітинку','Choose a marked square'):t('Ваш хід · оберіть шашку','Your turn · choose a piece'):
         game.kind==='online'?t('Хід суперника','Opponent’s turn'):t('Комп’ютер обирає хід…','Computer thinking…');
       tip=titleFor(game.level)+' · '+(practice?t('Тренування без балів','Practice · no points'):t('За перемогу 1 бал','1 point per win'));
+    }
+    if(game?.report){
+      if(game.state==='draw')status=t('Нічия','Draw');
+      tip=window.OryninLeague.report(game);
+    }else if(game?.kind==='online'&&active){
+      if(game.state==='waiting')tip=t('Друг має обрати «Онлайн з другом» і вставити код.','Choose Play online with a friend and enter this code.');
+      else tip=game.team===false?t('Одне село · лише особистий залік','Same village · personal result only'):
+        t('Перемога +1 · Нічия +½','Win +1 · Draw +½');
+      if(game.state==='playing'&&game.rev>=3)set('close',t('Здатися','Resign'));
     }
     set('service',extra);visible('service',!!extra);set('status',status);set('tip',tip);
     paint();
@@ -152,7 +161,7 @@
       if(g.state==='idle'){game=null;selected=null}
       else{
         game=g;selected=g.forced;setLevel(g.level);mode.value=g.kind;
-        if(g.state==='won'&&previous?.state!=='won')refreshTotals?.();
+        if(['won','draw'].includes(g.state)&&g.state!==previous?.state)refreshTotals?.();
       }
       if(action==='join')el('code').value='';
       if(action==='online')set('copy',t('Скопіювати код','Copy code'));
@@ -197,10 +206,12 @@
       render();
     }
   }
-  function showGame(on){
-    root.hidden=!on;$('daily-game').hidden=on;
+  function showGame(selectedHash){
+    const on=selectedHash==='#checkers',chess=selectedHash==='#chess';
+    root.hidden=!on;$('daily-game').hidden=on||chess;
+    window.OryninChessBoard?.show(chess);
     for(const a of document.querySelectorAll('.club-links a')){
-      if(a.hash===(on?'#checkers':'#daily-game'))a.setAttribute('aria-current','page');
+      if(a.hash===(on?'#checkers':chess?'#chess':'#daily-game'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
     if(on&&api){
@@ -221,9 +232,11 @@
     if(change)reset();
     lastUser=profile.id;api=rpc;viewer=settings||{};refreshTotals=refresh;
     if(change){
-      const start=location.hash==='#checkers'||(!location.hash&&new URLSearchParams(location.search).get('game')==='checkers');
+      const start=location.hash||'#'+(new URLSearchParams(location.search).get('game')||'daily-game');
       showGame(start);
-      if(start)requestAnimationFrame(()=>{if(!root.hidden)root.scrollIntoView({block:'start'})});
+      if(['#checkers','#chess'].includes(start))requestAnimationFrame(()=>{
+        const panel=$(start.slice(1));if(!panel.hidden)panel.scrollIntoView({block:'start'});
+      });
     }else render();
   }
   skills.forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.skill)));
@@ -237,7 +250,9 @@
   };
   el('close').onclick=()=>{
     if(!inPlay()||pending)return;
-    if(game.state!=='waiting'&&!confirm(t('Завершити цю партію без балів?','End this game without points?')))return;
+    if(game.state!=='waiting'&&!confirm(game.kind==='online'&&game.rev>=3?
+      t('Здатися? Супернику буде зараховано перемогу.','Resign? Your opponent wins.'):
+      t('Завершити цю партію без балів?','End this game without points?')))return;
     if(game.kind==='practice'){clearTimeout(bot);game=null;selected=null;render()}
     else request('close');
   };
@@ -255,10 +270,10 @@
   };
   el('sync').onclick=()=>request(inPlay()?'get':'resume');
   document.querySelectorAll('.club-links a').forEach(a=>a.addEventListener('click',()=>{
-    if(a.hash!=='#rankings')showGame(a.hash==='#checkers');
+    if(a.hash!=='#rankings')showGame(a.hash);
   }));
   window.addEventListener('hashchange',()=>{
-    if(location.hash!=='#rankings')showGame(location.hash==='#checkers');
+    if(location.hash!=='#rankings')showGame(location.hash);
   });
   document.addEventListener('visibilitychange',schedule);
   new MutationObserver(schedule).observe($('club'),{attributes:true,attributeFilter:['hidden']});

@@ -1,0 +1,65 @@
+nav.club-links,.lg-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#chess .dr-board button.recent:not(.picked){box-shadow:inset 0 0 0 4px #edbc48;background-color:#b8c67c}
+#chess .dr-board button.in-check{background-color:#d56549}
+#ch-board svg{display:block;width:94%;height:94%;pointer-events:none;stroke:var(--outline);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #19382238)}
+.fig-w{fill:#fffdf5;--outline:#162d2a}
+.fig-b{fill:#192a2a;--outline:#091718}
+.fig-b path:not(:first-child){stroke:#879b91;stroke-width:1.25}
+.fig-b path:last-child{stroke:#091718;stroke-width:2}
+#ch-board button.target:after{position:absolute;inset:33%;width:auto}
+#ch-board button.target:has(svg):after{inset:9%;background:transparent;border:3px solid #ffcc42;box-shadow:0 0 0 2px #514720}
+#ch-board button:before{position:absolute;left:3px;top:1px;font-size:10px;color:inherit}
+#ch-promote{padding:12px;border-radius:12px;background:#f6efce}
+#ch-promote .dr-tools{margin-top:7px}
+#ch-setup button,#ch-wait button{width:100%;margin:3px 0 8px}
+#ch-setup #ch-local,#ch-create,#ch-wait button{background:var(--green);color:white}
+#ch-join{margin:8px 0;border-top:1px solid var(--line);padding-top:12px}
+#ch-error{color:#932c14}
+#ch-tip{margin:8px 0 15px}
+#ch-note:empty,#ch-error:empty,#chess .dr-tools:has(>button:only-child[hidden]){display:none}
+[data-rank-link]{display:inline-block;font-weight:650;padding:8px 0}
+#rankings{scroll-margin:12px}
+#league-tabs{padding:6px;border-radius:16px;background:#e0eae3;margin:4px 0 14px}
+.lg-tabs button{min-width:0;min-height:46px;background:transparent;border:1px solid transparent;padding:8px 7px;font-size:1rem;border-radius:11px;line-height:1.25}
+.lg-tabs button[aria-pressed=true]{color:white;background:var(--green);box-shadow:0 2px 3px #17312528}
+.lg-tabs button[aria-pressed=false]:hover{background:#fff}
+#lg-kind{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#lg-kind button{border:1px solid #b4cbbb;border-radius:30px;font-size:.95rem;padding:9px 16px}
+#lg-kind button[aria-pressed=true]{background:#d6eadb;color:#144634;border-color:#447b59;box-shadow:none}
+.lg-lesson{background:#fff;padding:12px 18px;border:1px solid var(--line);border-radius:14px;margin:8px 0}
+.lg-lesson summary{color:var(--green);font-weight:700;cursor:pointer;padding:4px 0}
+.lg-lesson p{margin:8px 0}
+.lg-example,#lg-sample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lg-example label{min-width:0;display:grid;gap:5px}
+.lg-example input,.lg-example select{width:100%;min-width:0;font-size:1rem}
+.lg-check{display:flex;align-items:center;gap:9px;min-height:46px;margin:5px 0}
+.lg-check input{accent-color:var(--green);width:22px;height:22px;min-height:0;flex:none;margin:0}
+#lg-sample{grid-template-columns:repeat(4,minmax(0,1fr));background:#eff6ef;padding:15px;border-radius:12px;color:#2c5b45;font-size:.9rem}
+#lg-sample strong{display:block;font-size:1.05rem;color:#122f25}
+#rankings .ranking-filters[data-size=none]{display:flex;justify-content:flex-end;margin:8px 0}
+#rankings .ranking-filters[data-size=one]{grid-template-columns:minmax(0,1fr) auto}
+#rankings .ranking-filters[data-size=one] button{grid-column:auto}
+#lg-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:15px}
+#lg-leaders>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;background:#164e3b;color:white;border-radius:16px;padding:18px 21px}
+#lg-leaders>div+div{background:#f4e6bd;color:#3a3218}
+#lg-leaders span{grid-column:1/-1;font-size:.89rem;opacity:.92}
+#lg-leaders strong{font-size:1.14rem;line-height:1.3;overflow-wrap:anywhere}
+#lg-leaders b{font-size:1.08rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ranking tr[data-pos] td:first-child{font-weight:800;color:#89621f}
+.ranking tr[data-pos="1"] td:nth-child(2){color:#185739}
+.ranking tr[data-pos] td:first-child>span{display:inline-grid;place-items:center;height:24px;width:24px;border-radius:50%;font-size:.9rem;background:#ffe093;color:#684c12}
+.ranking tr[data-pos="2"] td:first-child>span{background:#dfe7ed;color:#3a5163}
+.ranking tr[data-pos="3"] td:first-child>span{background:#f2d2b9;color:#6e3923}
+@media(max-width:740px){
+  .lg-tabs,nav.club-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #lg-kind{display:grid;grid-template-columns:1.3fr 1fr}
+  #lg-kind button,.lg-tabs button{font-size:.92rem;padding:7px 5px}
+  #lg-sample,.lg-example{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lg-lesson{padding:10px 12px}
+  .lg-example label:last-child{grid-column:1/-1}
+  #lg-sample{padding:11px}
+  #lg-sample strong{font-size:.97rem}
+  #lg-leaders{grid-template-columns:1fr;gap:8px}
+  #lg-leaders>div{padding:12px 15px}
+  #lg-leaders strong,#lg-leaders b{font-size:1rem}
+}

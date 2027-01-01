@@ -40,8 +40,8 @@ const server=http.createServer((req,res)=>{
           if(name==='orynin_club_join'){state.settings={name:args.p_name,village:args.p_village,visible:true,village_locked:state.daily.solved};save();return {data:clone(state)}}
           if(name==='orynin_club_withdraw'){state.settings.visible=false;save();return {data:clone(state)}}
           if(name==='orynin_club_submit_daily'){let result='already_solved';if(!state.daily.solved&&state.daily.attempts<3){state.daily.attempts++;result=args.p_answer===({easy:27,medium:46,hard:58})[args.p_difficulty]?'correct':'incorrect';if(result==='correct'){state.daily.solved=true;state.daily.scoredDifficulty=args.p_difficulty;state.settings.village_locked=true}save()}else if(!state.daily.solved)result='no_attempts';return {data:{result,state:clone(state)}}}
-          if(name==='orynin_club_rankings'){
-            const p=state.daily.solved&&state.settings?.visible&&(args.p_difficulty==='all'||args.p_difficulty===state.daily.scoredDifficulty)?1:0;
+          if(name==='orynin_club_rankings'||name==='orynin_standings'){
+            const p=(!args.p_game||['all','daily-sequence'].includes(args.p_game))&&state.daily.solved&&state.settings?.visible&&(args.p_difficulty==='all'||args.p_difficulty===state.daily.scoredDifficulty)?1:0;
             return {data:{period:args.p_period,difficulty:args.p_difficulty,my_rank:p?1:null,players:p?[{rank:1,name:state.settings.name,village:state.settings.village,points:1,games:1}]:[],villages:ids.map(id=>{const score=p&&id===state.settings?.village?1:0;return {rank:score?1:null,village:id,points:score,players:score,average:score}})}}
           }
           throw Error(name);
@@ -129,6 +129,24 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.target').count(),1);
     await page.locator('.target').click();
     await page.waitForFunction(()=>document.querySelector('[data-square="33"]').dataset.piece==='w'&&document.querySelector('#dr-status').textContent.includes('Your turn'));
+    await page.locator('a[href="#chess"]').click();
+    await page.locator('#ch-local').click();
+    for(const [from,to] of [[53,45],[12,28],[54,38],[3,39]]){
+      await page.locator('[data-ch="'+from+'"]').click();
+      await page.locator('.target[data-ch="'+to+'"]').click();
+    }
+    assert.match(await page.locator('#ch-status').innerText(),/Checkmate/);
+    await page.locator('[data-rank-link="chess"]').click();
+    await page.locator('#lg-lesson summary').click();
+    assert.equal(await page.locator('#period').isVisible(),false);
+    assert.match(await page.locator('#lg-sample').innerText(),/1279/);
+    assert.equal(await page.locator('#lg-sample strong').last().innerText(),'0');
+    await page.locator('#lg-same').uncheck();
+    assert.equal(await page.locator('#lg-sample strong').last().innerText(),'+1 / +0');
+    await page.locator('#lg-result').selectOption('0.5');
+    assert.equal(await page.locator('#lg-sample strong').last().innerText(),'+0.5 / +0.5');
+    await page.locator('[data-kind="points"]').click();
+    assert.equal(await page.locator('#period').isVisible(),true);
     assert.deepEqual(errors,[]);
     console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language, shared attempts across difficulties, filtered and overall leaderboards, and mobile/tablet widths (mock database).');
   }finally{await browser.close();server.close()}
