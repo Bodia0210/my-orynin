@@ -1,0 +1,2 @@
+/* Home and chat may recreate these links after routing or translation. */
+html:not(.orynin-club-open) a:is([href^="games.html"],[href*="/games.html"]) { display:none!important }

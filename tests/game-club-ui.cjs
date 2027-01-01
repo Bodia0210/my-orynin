@@ -34,6 +34,8 @@ const server=http.createServer((req,res)=>{
         from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{id:'mock-user',display_name:'Богдан',membership:config.member}})})})}),
         rpc:async(name,args)=>{
           if(config.member!=='approved'||config.fail)return {error:{message:'mock denied'}};
+          if(name==='orynin_checkers')return {data:{state:'idle'}};
+          if(name==='orynin_club_access')return {data:!config.nonOwner};
           if(name==='orynin_club_state')return {data:clone(state)};
           if(name==='orynin_club_join'){state.settings={name:args.p_name,village:args.p_village,visible:true,village_locked:state.daily.solved};save();return {data:clone(state)}}
           if(name==='orynin_club_withdraw'){state.settings.visible=false;save();return {data:clone(state)}}
@@ -54,6 +56,9 @@ const server=http.createServer((req,res)=>{
     await page.reload();await page.locator('#login').waitFor({state:'visible'});assert.match(await page.locator('#gate-message').innerText(),/завершити/);
     await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'approved',fail:true})));
     await page.reload();await page.locator('#retry').waitFor({state:'visible'});assert.equal(await page.locator('#club').isVisible(),false);
+    await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'approved',nonOwner:true})));
+    await page.reload();await page.waitForFunction(()=>document.querySelector('#gate-message').textContent.includes('власнику'));
+    assert.equal(await page.locator('#club').isVisible(),false);
     await page.evaluate(()=>sessionStorage.setItem('mock',JSON.stringify({member:'approved'})));
     await page.reload();await page.locator('#club').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelectorAll('#village-rows tr').length===17);
@@ -110,6 +115,20 @@ const server=http.createServer((req,res)=>{
     await page.locator('#representation summary').click();page.once('dialog',d=>d.accept());await page.locator('#withdraw').click();
     await page.waitForFunction(()=>document.querySelector('#players-empty').hidden===false);
     assert.equal(await page.locator('#answer').isDisabled(),true);
+    await page.locator('a[href="#checkers"]').click();
+    await page.locator('#dr-board').waitFor();
+    for (const width of [320,390,640,768,1024,1440]) {
+      await page.setViewportSize({width,height:844});
+      const board=await page.locator('#dr-board').boundingBox();
+      const piece=await page.locator('#dr-board .dr-disc').first().boundingBox();
+      assert.equal(await page.locator('#dr-board .dr-disc').count(),24);
+      assert.ok(Math.abs(board.width-board.height)<1&&piece.width>board.width*0.08&&piece.width<board.width*0.11);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    await page.locator('#dr-start').click();await page.locator('[data-square="40"]').click();
+    assert.equal(await page.locator('.target').count(),1);
+    await page.locator('.target').click();
+    await page.waitForFunction(()=>document.querySelector('[data-square="33"]').dataset.piece==='w'&&document.querySelector('#dr-status').textContent.includes('Your turn'));
     assert.deepEqual(errors,[]);
     console.log('PASS: shared auth storage, signed-out/pending/unavailable states, explicit village selection, answer flow, two rankings, reload, withdrawal, language, shared attempts across difficulties, filtered and overall leaderboards, and mobile/tablet widths (mock database).');
   }finally{await browser.close();server.close()}

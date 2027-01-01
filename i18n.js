@@ -41,7 +41,7 @@
   "Ініціативи": "Initiatives",
   "Події": "Events",
   "Календар": "Calendar",
-  "Ігровий клуб": "Game club",
+  "Розваги": "Games",
   "Грайте та представляйте своє село.": "Play and represent your village.",
   "Календар громади": "Community calendar",
   "Свята, вихідні та події всіх 17 сіл.": "Holidays, weekends and events across all 17 villages.",

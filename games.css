@@ -69,3 +69,8 @@ details[open]+#representation-summary{display:none}
 @media(max-width:400px){
   .ranking-head .ranking-filters{grid-template-columns:1fr}
 }
+/* Keep the same local illustration and palette as the trial club. */
+.hero{border:1px solid #c7dbd0;background:#e1f1ec url(assets/podillia.svg) right bottom / auto 100% no-repeat;color:var(--ink);padding:28px 32px;margin-top:0}
+.hero>div{max-width:60%}.hero p{color:#365d4e}.hero h1{font-size:2rem}
+@media(max-width:960px){.hero{background-size:40% auto}}
+@media(max-width:640px){.hero{padding:18px}.hero h1{font-size:1.6rem}.hero p{display:none}.hero>div{max-width:66%}}

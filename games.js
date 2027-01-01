@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const EN={
 rankCategory:'Ranking category',rankAll:'Overall — all levels',rankEasy:'Easy (ages 6+)',rankMedium:'Medium (ages 10+)',rankHard:'Hard (ages 14+)',rankNote:'Both rankings show results for the selected level and period. Overall combines all levels. Ages are guidance, not restrictions.',
 playJump:'Play',rankJump:'Rankings',difficulty:'Choose difficulty',easy:'Easy',medium:'Medium',hard:'Hard',easyAge:'Ages 6+ · beginners',mediumAge:'Ages 10+ · some experience',hardAge:'Ages 14+ · experienced',ageNote:'Ages are suggestions only. Choose any level; no date of birth is required.',easyHint:'Look for a constant increase.',mediumHint:'Look for two alternating increases.',hardHint:'Look at how the differences change.',representing:'Representing',sequence:'Number sequence',
-brand:'My Orynin',home:'Home',chat:'Chat',title:'Game club',intro:'Play, exercise your mind and represent your village. 17 villages — one community.',account:'Your account',loading:'Loading…',signin:'Sign in to the community',retry:'Try again',represent:'My representation',nickname:'Name or nickname for rankings',village:'Village you represent',lock:'Your village is locked after your first awarded point.',consent:'I agree to share my game name, represented village and results with other registered members.',save:'Save participation',withdraw:'Hide participation',daily:'Daily puzzle',dailyIntro:'Find the next number. A correct answer earns 1 point for you and your village. Three attempts per day shared across all levels.',nextNumber:'Next number',answer:'Submit answer',rankings:'Rankings',period:'Period',day:'Today',week:'Week',month:'Month',year:'Year',all:'All time',refresh:'Refresh',players:'Player rankings',name:'Name',villageShort:'Village',points:'Points',games:'Games',empty:'No results yet.',top100:'Up to the top 100 players in the selected period.',villages:'Village rankings',playersShort:'Players',average:'Average',villageRule:'Points are the total of member results; the average helps compare villages of different sizes.',coming:'Coming next',comingList:'Chess · checkers · crosswords · puzzles · falling-block game. Online matches will come in later stages.',independent:'Independent community initiative',privacy:'Privacy',terms:'Rules',
+brand:'My Orynin',home:'Home',chat:'Chat',title:'Game club',intro:'Play, exercise your mind and represent your village. 17 villages — one community.',account:'Your account',loading:'Loading…',signin:'Sign in with Google or email',retry:'Try again',represent:'My representation',nickname:'Name or nickname for rankings',village:'Village you represent',lock:'Your village is locked after your first awarded point.',consent:'I agree to share my game name, represented village and results with other registered members.',save:'Save participation',withdraw:'Hide participation',daily:'Daily puzzle',dailyIntro:'Find the next number. A correct answer earns 1 point for you and your village. Three attempts per day shared across all levels.',nextNumber:'Next number',answer:'Submit answer',rankings:'Rankings',period:'Period',day:'Today',week:'Week',month:'Month',year:'Year',all:'All time',refresh:'Refresh',players:'Player rankings',name:'Name',villageShort:'Village',points:'Points',games:'Games',empty:'No results yet.',top100:'Up to the top 100 players in the selected period.',villages:'Village rankings',playersShort:'Players',average:'Average',villageRule:'Points are the total of member results; the average helps compare villages of different sizes.',coming:'Coming next',comingList:'Chess · crosswords · puzzles',independent:'Independent community initiative',privacy:'Privacy',terms:'Rules',
 signedOut:'Use your existing My Orynin account. No second registration is needed.',pending:'Open the community chat to complete or check your account before joining the club.',unavailable:'The game club is not available yet, or the connection has failed. Your existing account is unchanged.',selectVillage:'Choose a village',loggedIn:'Signed in as',joined:'Participation saved.',withdrawn:'Your name and points are hidden from the rankings, including your village contribution.',joinFirst:'Save your participation before playing.',solved:'You have already earned today’s point. Come back tomorrow!',attempts:'Attempts remaining:',exhausted:'No attempts remaining today. Come back tomorrow!',correct:'Correct! You and your village earned 1 point.',incorrect:'Not quite. Try again if attempts remain.',expired:'A new day has started. Please solve the new puzzle.',failed:'The request failed. Please try again.',rankError:'Rankings could not be refreshed. Please try again.',rankingLoading:'Loading rankings…',myRank:'Your place:',noRank:'No scored result in this period yet.',kyivDay:'Game day (Kyiv time):',confirmWithdraw:'Hide your name, score and contribution to the village ranking? You can join again later.'
 };
 const UK={playJump:'До гри',rankJump:'Рейтинги',difficulty:'Оберіть складність',easy:'Легкий',medium:'Середній',hard:'Складний',easyHint:'Знайдіть однакову різницю між числами.',mediumHint:'Знайдіть дві різниці, які чергуються.',hardHint:'З’ясуйте, як змінюється різниця між числами.',representing:'Представляєте',sequence:'Послідовність чисел',signedOut:'Використайте наявний обліковий запис «Мій Оринін». Повторна реєстрація не потрібна.',pending:'Відкрийте чат громади, щоб завершити або перевірити свій обліковий запис перед участю в клубі.',unavailable:'Ігровий клуб ще недоступний або немає з’єднання. Ваш обліковий запис не змінено.',selectVillage:'Оберіть село',loggedIn:'Ви увійшли як',joined:'Участь збережено.',withdrawn:'Ваше ім’я, бали та внесок у рейтинг села приховано.',joinFirst:'Спочатку збережіть свою участь у клубі.',solved:'Сьогоднішній бал вже зароблено. Повертайтеся завтра!',attempts:'Залишилося спроб:',exhausted:'Спроби на сьогодні вичерпано. Повертайтеся завтра!',correct:'Правильно! Ви та ваше село отримали 1 бал.',incorrect:'Не зовсім. Спробуйте ще раз, якщо залишилися спроби.',expired:'Почався новий день. Розв’яжіть нову загадку.',failed:'Не вдалося виконати запит. Спробуйте ще раз.',rankError:'Не вдалося оновити рейтинги. Спробуйте ще раз.',rankingLoading:'Завантаження рейтингів…',myRank:'Ваше місце:',noRank:'У цьому періоді ще немає результату.',kyivDay:'Ігровий день (час Києва):',confirmWithdraw:'Приховати ваше ім’я, бали та внесок у рейтинг села? Ви зможете долучитися знову.'};
@@ -36,7 +36,8 @@ levelInputs.forEach(input=>{input.checked=input.value===level;input.addEventList
 $('numbers').setAttribute('aria-label',t('sequence'));
 
 function gate(message,{login=false,retry=false,error=false}={}){
-  show('gate',true);show('club',false);show('login',login);show('retry',retry);status('gate-message',message,error);
+  window.OryninBoard?.reset();
+  show('club-banner',false);show('gate',true);show('club',false);show('login',login);show('retry',retry);status('gate-message',message,error);
   $('player-rows').replaceChildren();$('village-rows').replaceChildren();profile=null;state=null;rankVersion++;
 }
 async function rpc(name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;return data}
@@ -50,6 +51,11 @@ function disableWhileBusy(){const active=!!state?.settings?.visible;const daily=
 }
 function renderState(next,fillSettings=true){
   state=next;const s=state.settings,d=state.daily;
+  window.OryninBoard?.sync(rpc,profile,s,async()=>{
+    const v=version;
+    try{const fresh=await rpc('orynin_club_state');if(v===version&&profile)renderState(fresh,false)}catch{}
+    if(v===version)await rankings();
+  });
   if(fillSettings){
     $('nickname').value=s?.name||profile.display_name||'';$('village').value=s?.village||'';$('consent').checked=!!s?.visible;
     $('representation').open=!s?.visible;
@@ -94,6 +100,7 @@ async function rankings(){
     status('ranking-status','');
   }catch{if(v===version&&r===rankVersion)status('ranking-status',t('rankError'),true)}
 }
+$('login').addEventListener('click',()=>{try{sessionStorage.setItem('orynin-return-games',String(Date.now()))}catch{}});
 async function load(){
   const v=++version;busy=false;gate(lang==='en'?'Loading…':'Завантаження…');
   try{
@@ -103,12 +110,18 @@ async function load(){
     const p=await client.from('orynin_profiles').select('id,display_name,membership').eq('id',user.id).maybeSingle();
     if(v!==version)return;if(p.error)throw p.error;
     if(!p.data||p.data.membership!=='approved'){gate(t('pending'),{login:true});return}
+    const owner=await rpc('orynin_club_access');if(v!==version)return;
+    if(owner!==true){gate(lang==='en'?'This preview is restricted to the site owner.':'Розділ проходить перевірку й доступний лише власнику сайту.');return}
     const next=await rpc('orynin_club_state');if(v!==version)return;
     profile=p.data;
     $('account-name').textContent=t('loggedIn')+': '+profile.display_name;
     status('settings-status','');$('answer').value='';
-    renderState(next);show('gate',false);show('club',true);await rankings();
-  }catch{if(v===version)gate(t('unavailable'),{retry:true,error:true})}
+    renderState(next);show('club-banner',true);show('gate',false);show('club',true);await rankings();
+  }catch(e){
+    if(v!==version)return;
+    if(['PGRST202','42883'].includes(e?.code))gate(lang==='en'?'The game database is not active yet.':'Базу ігор ще не ввімкнено. Після активації натисніть «Спробувати ще раз».',{retry:true});
+    else gate(t('unavailable'),{retry:true,error:true});
+  }
 }
 async function action(fn,statusId){
   if(busy||!state)return;
@@ -132,7 +145,9 @@ $('answer-form').addEventListener('submit',ev=>{ev.preventDefault();if(!$('answe
 },'game-status')});
 $('period').addEventListener('change',rankings);$('rank-difficulty').addEventListener('change',rankings);$('refresh').addEventListener('click',rankings);$('retry').addEventListener('click',load);
 try{const c=window.ORYNIN_CHAT_CONFIG;client=window.supabase.createClient(c.url,c.publishableKey,{auth:{storageKey:'orynin-community-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-client.auth.onAuthStateChange(event=>{if(['SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(load,0)});
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user?.id===profile?.id)return;if(['SIGNED_OUT','SIGNED_IN','USER_UPDATED'].includes(event))setTimeout(load,0)});
 }catch{}
+window.addEventListener('pagehide',()=>{version++;gate('')});
+window.addEventListener('pageshow',e=>{if(e.persisted)load()});
 load();
 })();

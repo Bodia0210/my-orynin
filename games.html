@@ -2,12 +2,17 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://velhkyeudugmcojlqyre.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="robots" content="noindex"><title>Ігровий клуб · Мій Оринін</title>
-<link rel="stylesheet" href="games.css?v=3">
+<link rel="stylesheet" href="games.css?v=4">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script defer src="chat-config.js?v=4"></script>
 <script defer src="villages.js?v=8"></script>
-<script defer src="games.js?v=3"></script>
+<link rel="stylesheet" href="checkers.css?v=1">
+<script defer src="checkers-engine.js?v=1"></script>
+<script defer src="checkers.js?v=1"></script>
+<script defer src="games.js?v=5"></script>
 </head>
 <body>
 <header><div class="nav">
@@ -16,10 +21,10 @@
 <div class="language" aria-label="Language"><button data-lang="uk" type="button">UA</button><button data-lang="en" type="button">EN</button></div>
 </div></header>
 <main>
-<section class="hero"><div><h1 data-t="title">Ігровий клуб</h1><p data-t="intro">Грайте, тренуйте розум і представляйте своє село. 17 сіл — одна громада.</p></div><span class="hero-mark" aria-hidden="true">♟</span></section>
-<section class="card" id="gate"><h2 data-t="account">Ваш обліковий запис</h2><p id="gate-message" role="status" data-t="loading">Завантаження…</p><a id="login" class="button" href="chat.html" data-local data-t="signin" hidden>Увійти до спільноти</a><button id="retry" type="button" data-t="retry" hidden>Спробувати ще раз</button></section>
+<section class="hero" id="club-banner" hidden><div><h1 data-t="title">Ігровий клуб</h1><p data-t="intro">Грайте в шашки, розв’язуйте загадки й здобувайте бали для свого села.</p></div></section>
+<section class="card" id="gate"><h2 data-t="account">Ваш обліковий запис</h2><p id="gate-message" role="status" data-t="loading">Завантаження…</p><a id="login" class="button" href="chat.html" data-local data-t="signin" hidden>Увійти через Google або пошту</a><button id="retry" type="button" data-t="retry" hidden>Спробувати ще раз</button></section>
 <div id="club" hidden>
-<nav class="club-links" aria-label="Ігровий клуб"><a class="button" href="#daily-game" data-t="playJump">До гри</a><a class="button" href="#rankings" data-t="rankJump">Рейтинги</a></nav>
+<nav class="club-links" aria-label="Ігровий клуб"><a class="button" href="#daily-game" data-en="Daily puzzle" aria-current="page">Загадка дня</a><a class="button" href="#checkers" data-en="Checkers">Шашки</a><a class="button" href="#rankings" data-t="rankJump">Рейтинги</a></nav>
 <section class="card"><details id="representation" open><summary data-t="represent">Моє представництво</summary><p id="account-name"></p>
 <form id="settings">
 <div class="form-grid"><label><span data-t="nickname">Ім’я або нікнейм для рейтингу</span><input id="nickname" minlength="2" maxlength="40" required autocomplete="nickname"></label><label><span data-t="village">Село, яке ви представляєте</span><select id="village" required></select></label></div>
@@ -37,6 +42,51 @@
 <div class="numbers" id="numbers" role="group" aria-label="Послідовність чисел"></div><p class="muted" id="level-description"></p>
 <form id="answer-form"><label for="answer" data-t="nextNumber">Наступне число</label><div class="actions"><input id="answer" type="number" min="0" max="999" step="1" inputmode="numeric" required><button class="primary" type="submit" data-t="answer">Відповісти</button></div></form>
 <p id="game-status" role="status"></p><p class="muted" id="game-day"></p></section>
+<section class="card draughts" id="checkers" hidden>
+  <div class="dr-board-wrap">
+    <div class="dr-player"><i class="dr-disc black" id="dr-other-disc"></i><strong id="dr-other"></strong><span id="dr-count-other"></span></div>
+    <div class="dr-board" id="dr-board" role="group" aria-label="Шашкова дошка"></div>
+    <div class="dr-player"><i class="dr-disc white" id="dr-my-disc"></i><strong id="dr-me"></strong><span id="dr-count-me"></span></div>
+  </div>
+  <div class="dr-controls">
+    <h2 data-en="Checkers">Шашки</h2>
+    <p class="dr-status" id="dr-status" role="status" aria-live="polite"></p>
+    <p id="dr-tip"></p>
+    <div id="dr-options">
+      <label><span data-en="Mode">Режим гри</span><select id="dr-mode">
+        <option value="practice" data-en="Practice with the computer">Тренування з комп’ютером</option>
+        <option value="cpu" data-en="Computer · ranked">З комп’ютером · на бали</option>
+        <option value="online" data-en="Play online with a friend">Онлайн з другом</option>
+      </select></label>
+      <div class="dr-levels" id="dr-levels" role="group" aria-label="Складність">
+        <button type="button" data-skill="easy" aria-pressed="true"><span data-en="Easy">Легкий</span><small>6+</small></button>
+        <button type="button" data-skill="medium" aria-pressed="false"><span data-en="Medium">Середній</span><small>10+</small></button>
+        <button type="button" data-skill="hard" aria-pressed="false"><span data-en="Hard">Складний</span><small>14+</small></button>
+      </div>
+      <button id="dr-start" class="primary" type="button" data-en="Start game">Почати гру</button>
+      <form id="dr-join" hidden><label><span data-en="Or enter a friend’s code">Або введіть код друга</span>
+        <input id="dr-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" required></label>
+        <button type="submit" data-en="Join game">Приєднатися</button>
+      </form>
+    </div>
+    <div id="dr-wait" hidden>
+      <label><span data-en="Share this code with one player">Передайте код другому гравцю</span><input readonly id="dr-invite"></label>
+      <button id="dr-copy" type="button" data-en="Copy code">Скопіювати код</button>
+    </div>
+    <div class="dr-tools">
+      <button type="button" id="dr-close" hidden data-en="End game">Завершити партію</button>
+      <button type="button" id="dr-sync" hidden data-en="Refresh">Оновити</button>
+    </div>
+    <p id="dr-error" role="alert" hidden></p>
+    <p id="dr-service" class="muted" hidden></p>
+    <details class="dr-rules">
+      <summary data-en="How to play">Як грати</summary>
+      <p data-en="White starts. Tap a piece and then a marked square. Men move one step forward diagonally and capture both ways. Captures are compulsory. Continue a chain with the same piece.">Білі ходять першими. Торкніться шашки, потім позначеної клітинки. Проста ходить по діагоналі на одну клітинку вперед і б’є в обидва боки. Бити обов’язково. Продовжуйте серію тією ж шашкою.</p>
+      <p data-en="On the last row a man becomes a flying king immediately. Captured pieces stay in the way until the turn ends. You win when your opponent cannot move. The third repetition or 80 consecutive king half-moves without a capture is a draw.">На останньому ряду шашка одразу стає дамкою й може ходити по всій діагоналі. Побиті шашки знімаються наприкінці ходу. Якщо суперник не має ходу, ви виграли. Нічия настає після третього повторення позиції або 80 ходів поспіль самими дамками без взяття.</p>
+      <p data-en="A ranked win earns one point for you and your village. No points for practice, a draw or an interrupted game. Ages are suggestions.">Перемога в рейтинговій партії приносить 1 бал вам і вашому селу. За тренування, нічию та перервану гру балів немає. Вік указано для орієнтиру.</p>
+    </details>
+  </div>
+</section>
 <section class="ranking-head" id="rankings">
 <h2 data-t="rankings">Рейтинги</h2>
 <div class="ranking-filters">
@@ -56,7 +106,7 @@
 <section class="card ranking"><h3 data-t="players">Рейтинг гравців</h3><p id="my-rank" class="muted"></p><div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">#</th><th scope="col" data-t="name">Ім’я</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="games">Ігри</th></tr></thead><tbody role="rowgroup" id="player-rows"></tbody></table></div><p id="players-empty" data-t="empty" hidden>Поки що немає результатів.</p><p class="muted" data-t="top100">До 100 найкращих гравців за вибраний період.</p></section>
 <section class="card ranking"><h3 data-t="villages">Рейтинг сіл</h3><div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col">#</th><th scope="col" data-t="villageShort">Село</th><th scope="col" data-t="points">Бали</th><th scope="col" data-t="playersShort">Гравці</th><th scope="col" data-t="average">Середнє</th></tr></thead><tbody role="rowgroup" id="village-rows"></tbody></table></div><p class="muted" data-t="villageRule">Бали — сума результатів учасників; середнє показано для порівняння сіл різного розміру.</p></section>
 </div></div>
-<section class="card future"><h2 data-t="coming">Наступні ігри</h2><p data-t="comingList">Шахи · шашки · кросворди · пазли · гра з падаючими блоками. Спільні онлайн-партії додамо на наступних етапах.</p></section>
+
 </main>
 <footer><span data-t="independent">Незалежна громадська ініціатива</span><a href="privacy.html" data-local data-t="privacy">Конфіденційність</a><a href="terms.html" data-local data-t="terms">Правила</a></footer>
 </body></html>

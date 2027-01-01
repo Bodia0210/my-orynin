@@ -1,4 +1,4 @@
--- My Orynin — Game club, stage 1. Apply once after all current community migrations.
+-- My Orynin — Game club, owner preview. Apply once after all current community migrations.
 -- Uses the existing auth.users / orynin_profiles identity. No new accounts.
 -- All score writes happen in a server-side RPC; there is no client score-write API.
 begin;
@@ -9,7 +9,25 @@ begin
      or to_regprocedure('orynin_private.is_approved_member()') is null then
     raise exception 'Apply the existing community profile migrations first';
   end if;
+  if to_regclass('orynin_private.analytics_owner') is null then
+    raise exception 'STOP: owner registry missing. This migration is only for my-orynin.';
+  end if;
 end $preflight$;
+
+-- A missing owner, missing profile or suspended account always denies access.
+create function orynin_private.club_allowed()
+returns boolean language sql stable security definer set search_path='' as $$
+  select exists(select 1 from orynin_private.analytics_owner o
+    join public.orynin_profiles p on p.id=o.user_id
+    where o.singleton and o.user_id=auth.uid() and p.membership='approved');
+$$;
+revoke all on function orynin_private.club_allowed() from public,anon,authenticated;
+create function public.orynin_club_access()
+returns boolean language sql stable security definer set search_path='' as $$
+  select orynin_private.club_allowed()
+$$;
+revoke all on function public.orynin_club_access() from public,anon,authenticated;
+grant execute on function public.orynin_club_access() to authenticated;
 
 create table orynin_private.club_villages (
   id text primary key,
@@ -102,7 +120,7 @@ declare
   n integer;
   won boolean;
 begin
-  if not orynin_private.is_approved_member() then raise exception 'Active community membership required' using errcode='42501'; end if;
+  if not orynin_private.club_allowed() then raise exception 'Club preview restricted' using errcode='42501'; end if;
   select * into cfg from orynin_private.club_settings where profile_id=uid;
   select coalesce(max(attempts),0) into n from orynin_private.club_daily_attempts where profile_id=uid and played_on=d;
   select exists(select 1 from orynin_private.club_results
@@ -123,6 +141,7 @@ declare
   label text := btrim(p_name);
 begin
   -- Serialize joins/withdrawals/submissions for this account and check suspension under the lock.
+  if not orynin_private.club_allowed() then raise exception 'Club preview restricted' using errcode='42501'; end if;
   perform 1 from public.orynin_profiles where id=uid and membership='approved' for update;
   if not found then raise exception 'Active community membership required' using errcode='42501'; end if;
   if label is null or char_length(label) not between 2 and 40 or label ~ '[[:cntrl:]]' then
@@ -147,6 +166,7 @@ create function public.orynin_club_withdraw()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid := auth.uid();
 begin
+  if not orynin_private.club_allowed() then raise exception 'Club preview restricted' using errcode='42501'; end if;
   perform 1 from public.orynin_profiles where id=uid and membership='approved' for update;
   if not found then raise exception 'Active community membership required' using errcode='42501'; end if;
   update orynin_private.club_settings set visible=false,updated_at=now() where profile_id=uid;
@@ -163,6 +183,7 @@ declare
   n integer;
   ok boolean;
 begin
+  if not orynin_private.club_allowed() then raise exception 'Club preview restricted' using errcode='42501'; end if;
   perform 1 from public.orynin_profiles where id=uid and membership='approved' for update;
   if not found then raise exception 'Active community membership required' using errcode='42501'; end if;
   select village_id into v from orynin_private.club_settings where profile_id=uid and visible;
@@ -196,7 +217,7 @@ create function public.orynin_club_rankings(p_period text,p_difficulty text defa
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare d date := orynin_private.club_today(); start_day date; payload jsonb;
 begin
-  if not orynin_private.is_approved_member() then raise exception 'Active community membership required' using errcode='42501'; end if;
+  if not orynin_private.club_allowed() then raise exception 'Club preview restricted' using errcode='42501'; end if;
   start_day := case p_period
     when 'day' then d
     when 'week' then date_trunc('week',d::timestamp)::date
@@ -215,7 +236,7 @@ begin
     from orynin_private.club_results r
     join orynin_private.club_settings s on s.profile_id=r.profile_id and s.visible
     join public.orynin_profiles p on p.id=r.profile_id and p.membership='approved'
-    where r.played_on between start_day and d
+    where p.id=auth.uid() and r.played_on between start_day and d
       and (p_difficulty='all' or r.difficulty=p_difficulty)
   ), ps as (
     select profile_id,public_name,village_id,sum(half_points) as score,count(*) as games
